@@ -65,7 +65,7 @@ defineExpose({
           <div class="row-label">系统通话</div>
           <div class="right-summary">
             <span class="summary-text">{{ phoneStore.settings.noiseReductionSystem }}</span>
-            <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+            <ChevronRight color="#C7C7CC" />
           </div>
         </div>
 
@@ -73,7 +73,7 @@ defineExpose({
           <div class="row-label">网络通话</div>
           <div class="right-summary">
             <span class="summary-text">{{ phoneStore.settings.noiseReductionVoip }}</span>
-            <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+            <ChevronRight color="#C7C7CC" />
           </div>
         </div>
       </div>

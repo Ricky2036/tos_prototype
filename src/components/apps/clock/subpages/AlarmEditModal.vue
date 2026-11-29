@@ -193,7 +193,7 @@ function handleClose() {
             <span class="row-label">重复</span>
             <div class="row-right">
               <span class="row-value">{{ formRepeatLabel }}</span>
-              <ChevronRight class="chevron-icon" :size="20" color="#8E8E93" :stroke-width="2.16" />
+              <ChevronRight class="chevron-icon" color="#8E8E93" />
             </div>
           </div>
 
@@ -225,7 +225,7 @@ function handleClose() {
               <span class="row-sub-desc">{{ formRingtone }}</span>
             </div>
             <div class="row-right">
-              <ChevronRight class="chevron-icon" :size="20" color="#8E8E93" :stroke-width="2.16" />
+              <ChevronRight class="chevron-icon" color="#8E8E93" />
             </div>
           </div>
 
@@ -241,7 +241,7 @@ function handleClose() {
                 class="label-input"
                 maxlength="16"
               />
-              <ChevronRight class="chevron-icon" :size="20" color="#8E8E93" :stroke-width="2.16" />
+              <ChevronRight class="chevron-icon" color="#8E8E93" />
             </div>
           </div>
 
@@ -252,7 +252,7 @@ function handleClose() {
             <span class="row-label">稍后提醒</span>
             <div class="row-right">
               <span class="row-value">{{ formSnooze }}</span>
-              <ChevronRight class="chevron-icon" :size="20" color="#8E8E93" :stroke-width="2.16" />
+              <ChevronRight class="chevron-icon" color="#8E8E93" />
             </div>
           </div>
 
@@ -263,7 +263,7 @@ function handleClose() {
             <span class="row-label">响铃时振动</span>
             <div class="row-right">
               <span class="row-value">{{ formVibration }}</span>
-              <ChevronRight class="chevron-icon" :size="20" color="#8E8E93" :stroke-width="2.16" />
+              <ChevronRight class="chevron-icon" color="#8E8E93" />
             </div>
           </div>
         </div>
@@ -276,7 +276,7 @@ function handleClose() {
           </div>
           <div class="row-right">
             <span class="row-value">{{ formFolax }}</span>
-            <ChevronRight class="chevron-icon" :size="20" color="#8E8E93" :stroke-width="2.16" />
+            <ChevronRight class="chevron-icon" color="#8E8E93" />
           </div>
         </div>
 

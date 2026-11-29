@@ -78,7 +78,7 @@ const updateOptions = ['仅 WLAN', '移动网络和 WLAN']
           <div class="settings-card">
             <div class="settings-row chevron-item" @click="openSubView('summary')">
               <div class="row-label">通话摘要</div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
 
             <div class="settings-row chevron-item no-sep" @click="openSubView('translation')">
@@ -86,7 +86,7 @@ const updateOptions = ['仅 WLAN', '移动网络和 WLAN']
                 <span class="row-label">AI 通话翻译</span>
                 <span class="red-dot"></span>
               </div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
           </div>
         </div>
@@ -116,7 +116,7 @@ const updateOptions = ['仅 WLAN', '移动网络和 WLAN']
               <div class="row-label">我的语言</div>
               <div class="right-summary">
                 <span class="summary-text">{{ phoneStore.settings.aiMyLanguage }}</span>
-                <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
           </div>
@@ -124,12 +124,12 @@ const updateOptions = ['仅 WLAN', '移动网络和 WLAN']
           <div class="settings-card">
             <div class="settings-row chevron-item" @click="modalType = 'privacy'">
               <div class="row-label">隐私政策</div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
 
             <div class="settings-row chevron-item no-sep" @click="modalType = 'terms'">
               <div class="row-label">用户协议</div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
           </div>
         </div>
@@ -165,7 +165,7 @@ const updateOptions = ['仅 WLAN', '移动网络和 WLAN']
                 <div class="row-label">我的语言</div>
                 <div class="right-summary">
                   <span class="summary-text">{{ phoneStore.settings.aiMyLanguage }}</span>
-                  <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                  <ChevronRight color="#C7C7CC" />
                 </div>
               </div>
 
@@ -173,7 +173,7 @@ const updateOptions = ['仅 WLAN', '移动网络和 WLAN']
                 <div class="row-label">我的语音</div>
                 <div class="right-summary">
                   <span class="summary-text">{{ phoneStore.settings.aiMyVoice }}</span>
-                  <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                  <ChevronRight color="#C7C7CC" />
                 </div>
               </div>
 
@@ -193,7 +193,7 @@ const updateOptions = ['仅 WLAN', '移动网络和 WLAN']
                 <div class="row-label">对方的语言</div>
                 <div class="right-summary">
                   <span class="summary-text">{{ phoneStore.settings.aiTargetLanguage }}</span>
-                  <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                  <ChevronRight color="#C7C7CC" />
                 </div>
               </div>
 
@@ -201,7 +201,7 @@ const updateOptions = ['仅 WLAN', '移动网络和 WLAN']
                 <div class="row-label">对方的语音</div>
                 <div class="right-summary">
                   <span class="summary-text">{{ phoneStore.settings.aiTargetVoice }}</span>
-                  <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                  <ChevronRight color="#C7C7CC" />
                 </div>
               </div>
             </div>
@@ -212,7 +212,7 @@ const updateOptions = ['仅 WLAN', '移动网络和 WLAN']
                 <div class="row-label">自动更新数据</div>
                 <div class="right-summary">
                   <span class="summary-text">{{ phoneStore.settings.aiAutoUpdate }}</span>
-                  <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                  <ChevronRight color="#C7C7CC" />
                 </div>
               </div>
             </div>

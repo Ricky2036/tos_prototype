@@ -82,7 +82,7 @@ defineExpose({
           <div class="settings-group">
             <div class="setting-item-row" @click="openSubView('autoRecord')">
               <span class="item-title">自动通话录音</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
 
             <div class="setting-item-row with-subtitle" @click="openSubView('noiseReduction')">
@@ -90,7 +90,7 @@ defineExpose({
                 <span class="item-title">全场景降噪</span>
                 <span class="item-subtitle">智能降低语音场景中的噪声。</span>
               </div>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
 
             <div class="setting-item-row" @click="openSubView('aiAssistant')">
@@ -98,12 +98,12 @@ defineExpose({
                 <span class="item-title">AI 通话助手</span>
                 <span class="red-badge-dot"></span>
               </div>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
 
             <div class="setting-item-row no-sep" @click="openSubView('flashCall')">
               <span class="item-title">Flash Call</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
           </div>
 
@@ -111,29 +111,29 @@ defineExpose({
           <div class="settings-group">
             <div class="setting-item-row" @click="openSubView('block')">
               <span class="item-title">骚扰拦截</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
 
             <div class="setting-item-row" @click="openSubView('unknownId')">
               <span class="item-title">陌生号码识别</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
 
             <div class="setting-item-row" data-action="open-system-sim" @click="openSubView('sim')">
               <span class="item-title">SIM 卡与网络设置</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
 
             <div class="setting-item-row" data-action="open-system-sound" @click="openSubView('sound')">
               <span class="item-title">声音与振动</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
 
             <div class="setting-item-row" @click="showVoiceBroadcastModal = true">
               <span class="item-title">来电语音播报</span>
               <div class="right-summary">
                 <span class="summary-text">{{ voiceBroadcastText }}</span>
-                <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+                <ChevronRight class="chevron-icon" color="#C7C7CC" />
               </div>
             </div>
 
@@ -141,13 +141,13 @@ defineExpose({
               <span class="item-title">来电显示</span>
               <div class="right-summary">
                 <span class="summary-text">{{ phoneStore.callDisplayMode === 'banner' ? '弹窗显示' : '全屏显示' }}</span>
-                <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+                <ChevronRight class="chevron-icon" color="#C7C7CC" />
               </div>
             </div>
 
             <div class="setting-item-row no-sep" @click="openSubView('videoShow')">
               <span class="item-title">我的视频秀</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
           </div>
 
@@ -155,17 +155,17 @@ defineExpose({
           <div class="settings-group">
             <div class="setting-item-row" @click="openSubView('advanced')">
               <span class="item-title">高级设置</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
 
             <div class="setting-item-row" @click="openSubView('carrier')">
               <span class="item-title">运营商功能</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
 
             <div class="setting-item-row no-sep" @click="openSubView('about')">
               <span class="item-title">关于</span>
-              <ChevronRight class="chevron-icon" :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight class="chevron-icon" color="#C7C7CC" />
             </div>
           </div>
         </div>

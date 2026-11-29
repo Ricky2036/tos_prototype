@@ -145,7 +145,7 @@ const activeMenuApp = computed(() => {
               @click="store.togglePrivacy"
             >
               <span>{{ store.privacyProtected ? '隐私保护已开启' : '隐私保护已关闭' }}</span>
-              <ChevronRight :size="11" color="currentColor" :stroke-width="2.4" />
+              <ChevronRight variant="inline" color="currentColor" />
             </button>
           </div>
 
@@ -215,7 +215,7 @@ const activeMenuApp = computed(() => {
               <div class="share-transfer-desc">即刻碰一碰 iPhone、Infinix 等可免流量互传。</div>
             </div>
             <div class="share-transfer-arrow">
-              <ChevronRight :size="15" color="#C7C7CC" :stroke-width="2.2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
           </div>
 

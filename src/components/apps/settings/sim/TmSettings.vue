@@ -43,7 +43,7 @@ function setFlag(key, v) {
             <div class="tm-row-text">
               <div class="tm-row-title">{{ row.title }}</div>
             </div>
-            <ChevronRight class="tm-chevron" :size="18" color="currentColor" :stroke-width="2.13" />
+            <ChevronRight class="tm-chevron" color="currentColor" />
           </div>
           <div v-else class="tm-row" :class="{ 'has-desc': row.desc }" :data-testid="`tm-row-${row.key}`">
             <div class="tm-row-text">
@@ -65,7 +65,7 @@ function setFlag(key, v) {
             <div class="tm-row-text">
               <div class="tm-row-title">{{ row.title }}</div>
             </div>
-            <ChevronRight class="tm-chevron" :size="18" color="currentColor" :stroke-width="2.13" />
+            <ChevronRight class="tm-chevron" color="currentColor" />
           </div>
           <div v-else class="tm-row" :class="{ 'has-desc': row.desc }" :data-testid="`tm-row-${row.key}`">
             <div class="tm-row-text">

@@ -60,7 +60,7 @@ function handleDone() {
             <div class="row-main-title">来电和信息</div>
             <div class="row-sub-blue">{{ callsOption }}</div>
           </div>
-          <ChevronRight class="chevron-icon" :size="16" color="currentColor" :stroke-width="2.2" />
+          <ChevronRight class="chevron-icon" color="currentColor" />
         </div>
 
         <div class="card-action-row" @click="cycleApps">
@@ -68,7 +68,7 @@ function handleDone() {
             <div class="row-main-title">应用程序通知</div>
             <div class="row-sub-blue">{{ appsOption }}</div>
           </div>
-          <ChevronRight class="chevron-icon" :size="16" color="currentColor" :stroke-width="2.2" />
+          <ChevronRight class="chevron-icon" color="currentColor" />
         </div>
       </div>
     </div>

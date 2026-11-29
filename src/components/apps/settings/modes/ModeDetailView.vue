@@ -185,7 +185,7 @@ function handleConfirmDelete() {
                 <div class="cell-sub">{{ currentMode.duration || '直至您将其关闭' }}</div>
               </div>
               <div class="cell-chevron">
-                <ChevronRight :size="18" color="currentColor" :stroke-width="2.2" />
+                <ChevronRight color="currentColor" />
               </div>
             </div>
           </div>
@@ -209,7 +209,7 @@ function handleConfirmDelete() {
                 </template>
               </div>
               <div class="cell-chevron">
-                <ChevronRight :size="18" color="currentColor" :stroke-width="2.2" />
+                <ChevronRight color="currentColor" />
               </div>
             </div>
           </div>
@@ -233,7 +233,7 @@ function handleConfirmDelete() {
                 </div>
               </div>
               <div class="cell-chevron">
-                <ChevronRight :size="18" color="currentColor" :stroke-width="2.2" />
+                <ChevronRight color="currentColor" />
               </div>
             </div>
           </div>
@@ -285,7 +285,7 @@ function handleConfirmDelete() {
                 </div>
               </div>
               <div class="cell-chevron">
-                <ChevronRight :size="18" color="currentColor" :stroke-width="2.2" />
+                <ChevronRight color="currentColor" />
               </div>
             </div>
           </div>

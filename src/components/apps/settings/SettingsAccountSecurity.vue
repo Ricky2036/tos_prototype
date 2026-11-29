@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
             <div class="cell-title">电话号码</div>
             <div class="cell-sub">电话号码可用于登录账号、重置密码和身份验证。</div>
           </div>
-          <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="chevron-icon" color="#C5C5C7" />
         </div>
 
         <div class="cell-divider"></div>
@@ -207,7 +207,7 @@ onBeforeUnmount(() => {
             <div class="cell-title">电子邮箱</div>
             <div class="cell-sub">电子邮箱可用于登录账号、重置密码和身份验证。</div>
           </div>
-          <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="chevron-icon" color="#C5C5C7" />
         </div>
 
         <div class="cell-divider"></div>
@@ -217,7 +217,7 @@ onBeforeUnmount(() => {
           <div class="cell-content">
             <div class="cell-title">紧急联系人</div>
           </div>
-          <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="chevron-icon" color="#C5C5C7" />
         </div>
       </div>
 
@@ -241,7 +241,7 @@ onBeforeUnmount(() => {
             <div class="cell-title">绑定三方</div>
             <div class="cell-sub">三方账号可用于登录账号。</div>
           </div>
-          <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="chevron-icon" color="#C5C5C7" />
         </div>
 
         <div class="cell-divider"></div>
@@ -251,7 +251,7 @@ onBeforeUnmount(() => {
           <div class="cell-content">
             <div class="cell-title">修改密码</div>
           </div>
-          <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="chevron-icon" color="#C5C5C7" />
         </div>
 
         <div class="cell-divider"></div>
@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
           <div class="cell-content">
             <div class="cell-title">账号日志</div>
           </div>
-          <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="chevron-icon" color="#C5C5C7" />
         </div>
       </div>
 
@@ -271,7 +271,7 @@ onBeforeUnmount(() => {
           <div class="cell-content">
             <div class="cell-title">账号注销</div>
           </div>
-          <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="chevron-icon" color="#C5C5C7" />
         </div>
       </div>
 

@@ -106,7 +106,7 @@ function handleAddModeClick() {
 
         <!-- 右侧指示箭头 -->
         <div class="mode-chevron">
-          <ChevronRight :size="18" color="currentColor" :stroke-width="2.2" />
+          <ChevronRight color="currentColor" />
         </div>
       </div>
 
@@ -119,7 +119,7 @@ function handleAddModeClick() {
           <div class="mode-title add-mode-title">添加模式</div>
         </div>
         <div class="mode-chevron">
-          <ChevronRight :size="18" color="currentColor" :stroke-width="2.2" />
+          <ChevronRight color="currentColor" />
         </div>
       </div>
     </div>

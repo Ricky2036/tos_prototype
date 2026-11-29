@@ -82,7 +82,7 @@ function handleToggle(row, value) {
           </template>
           <template v-else-if="row.dot" #right>
             <span class="row-dot"></span>
-            <ChevronRight class="lc-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="lc-chevron" color="#C5C5C7" />
           </template>
         </ListCell>
       </div>

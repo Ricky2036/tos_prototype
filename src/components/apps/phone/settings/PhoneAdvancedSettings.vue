@@ -126,12 +126,12 @@ defineExpose({
 
             <div class="settings-row chevron-item" @click="openSubView('speedDial')">
               <div class="row-label">快速拨号</div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
 
             <div class="settings-row chevron-item no-sep" @click="openSubView('accessibility')">
               <div class="row-label">无障碍功能</div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
           </div>
 
@@ -142,7 +142,7 @@ defineExpose({
               <div class="row-label">翻转静音</div>
               <div class="right-summary">
                 <span class="summary-text">{{ phoneStore.settings.flipToMute ? '开启' : '关闭' }}</span>
-                <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
 
@@ -150,7 +150,7 @@ defineExpose({
               <div class="row-label">拿起接听</div>
               <div class="right-summary">
                 <span class="summary-text">{{ phoneStore.settings.pickupToAnswer ? '开启' : '关闭' }}</span>
-                <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
 
@@ -158,7 +158,7 @@ defineExpose({
               <div class="row-label">手势接听</div>
               <div class="right-summary">
                 <span class="summary-text">{{ phoneStore.settings.gestureAnswer ? '开启' : '关闭' }}</span>
-                <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
           </div>
@@ -228,7 +228,7 @@ defineExpose({
                 <div class="row-label">TTY 模式</div>
                 <div class="row-sub">{{ phoneStore.settings.ttyMode }}</div>
               </div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
 
             <div class="settings-row item-switch with-sub no-sep">

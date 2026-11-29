@@ -109,7 +109,7 @@ function handleConfirmSearchOption(val) {
               <div class="search-item-title">{{ res.title }}</div>
               <div class="search-item-cat">{{ res.categoryName }}</div>
             </div>
-            <ChevronRight :size="18" color="#A1A1AA" :stroke-width="2.2" />
+            <ChevronRight color="#A1A1AA" />
           </div>
         </div>
 
@@ -138,7 +138,7 @@ function handleConfirmSearchOption(val) {
               </div>
 
               <div class="cat-chevron">
-                <ChevronRight :size="18" color="#A1A1AA" :stroke-width="2.2" />
+                <ChevronRight color="#A1A1AA" />
               </div>
             </div>
           </div>

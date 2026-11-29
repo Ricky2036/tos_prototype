@@ -93,7 +93,7 @@ function handleCreateCustom() {
             <div class="restore-sub">预设模式</div>
           </div>
           <div class="chevron-icon">
-            <ChevronRight :size="18" color="currentColor" :stroke-width="2.2" />
+            <ChevronRight color="currentColor" />
           </div>
         </div>
 
@@ -109,7 +109,7 @@ function handleCreateCustom() {
             <div class="restore-sub">创建全新的个性化模式</div>
           </div>
           <div class="chevron-icon">
-            <ChevronRight :size="18" color="currentColor" :stroke-width="2.2" />
+            <ChevronRight color="currentColor" />
           </div>
         </div>
       </div>

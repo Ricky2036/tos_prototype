@@ -120,7 +120,7 @@ function handleSelect(item) {
               <div class="picker-row-desc">{{ item.value }}</div>
             </div>
             <div class="picker-row-action">
-              <ChevronRight :size="18" color="currentColor" :stroke-width="2.2" />
+              <ChevronRight color="currentColor" />
             </div>
           </div>
         </div>

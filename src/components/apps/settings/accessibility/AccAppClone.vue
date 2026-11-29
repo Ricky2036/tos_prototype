@@ -86,7 +86,7 @@ const pending = ref('')
       <div class="acc-card">
         <div class="clone-row is-link" data-testid="clone-more-apps" @click="pending = '体验更多应用'">
           <span class="clone-name">体验更多应用</span>
-          <ChevronRight class="clone-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="clone-chevron" color="#C5C5C7" />
         </div>
       </div>
 

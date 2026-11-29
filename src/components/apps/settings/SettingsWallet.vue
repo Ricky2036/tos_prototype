@@ -82,7 +82,7 @@ function handleTabClick(tabId, name) {
               <div class="wallet-cell-title">门禁卡</div>
               <div class="wallet-cell-sub">一碰开门，轻装出行</div>
             </div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
 
@@ -102,7 +102,7 @@ function handleTabClick(tabId, name) {
               <div class="wallet-cell-title">证件</div>
               <div class="wallet-cell-sub">随时随地查看您的证件</div>
             </div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
       </div>

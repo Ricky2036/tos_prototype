@@ -54,7 +54,7 @@ watch(() => visible.value.length, n => emit('results', n), { immediate: true })
       <template #right>
         <slot name="right" :app="app">
           <span v-if="valueFor(app)" class="lc-value">{{ valueFor(app) }}</span>
-          <ChevronRight v-if="chevron" class="lc-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight v-if="chevron" class="lc-chevron" color="#C5C5C7" />
         </slot>
       </template>
     </ListCell>

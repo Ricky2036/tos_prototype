@@ -100,7 +100,7 @@ defineExpose({
               </svg>
               <span class="add-text">新增自定义快捷回复</span>
             </div>
-            <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+            <ChevronRight color="#C7C7CC" />
           </div>
         </div>
       </template>

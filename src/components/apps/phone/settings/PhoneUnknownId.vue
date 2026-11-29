@@ -100,13 +100,13 @@ defineExpose({
           <div class="row-label">自动更新数据</div>
           <div class="right-summary">
             <span class="summary-text">{{ autoUpdateText }}</span>
-            <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+            <ChevronRight color="#C7C7CC" />
           </div>
         </div>
 
         <div class="settings-row chevron-item no-sep" @click="handleUpdateNow">
           <div class="row-label">立即更新</div>
-          <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+          <ChevronRight color="#C7C7CC" />
         </div>
       </div>
     </div>

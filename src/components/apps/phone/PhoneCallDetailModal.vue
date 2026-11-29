@@ -214,19 +214,19 @@ const isBlacklisted = computed(() => {
       <div class="detail-card">
         <div class="menu-action-row" @click="handleSaveToContacts">
           <span class="menu-text">存入联系人</span>
-          <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+          <ChevronRight color="#C7C7CC" />
         </div>
 
         <div class="menu-action-row" @click="handleCopyNumber">
           <span class="menu-text">复制号码</span>
-          <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+          <ChevronRight color="#C7C7CC" />
         </div>
 
         <div class="menu-action-row" @click="handleToggleBlacklist">
           <span class="menu-text" :class="{ 'text-danger': !isBlacklisted }">
             {{ isBlacklisted ? '移出黑名单' : '加入黑名单' }}
           </span>
-          <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+          <ChevronRight color="#C7C7CC" />
         </div>
 
         <div class="menu-action-row no-sep" @click="handleDeleteRecord">

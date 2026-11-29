@@ -143,7 +143,7 @@ useBackHandler(() => {
             <span class="setting-label">计算方法</span>
             <span class="setting-sublabel">{{ clock.settings.calcMethod }}</span>
           </div>
-          <ChevronRight class="setting-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="setting-chevron" color="#C5C5C7" />
         </div>
 
         <div class="divider"></div>
@@ -154,7 +154,7 @@ useBackHandler(() => {
             <span class="setting-label">哺礼时间法</span>
             <span class="setting-sublabel">{{ clock.settings.prayerTimeMethod }}</span>
           </div>
-          <ChevronRight class="setting-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="setting-chevron" color="#C5C5C7" />
         </div>
 
         <div class="divider"></div>
@@ -165,7 +165,7 @@ useBackHandler(() => {
             <span class="setting-label">调整斋月日期</span>
             <span class="setting-sublabel">{{ clock.settings.ramadanAdjustDays }} 天</span>
           </div>
-          <ChevronRight class="setting-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="setting-chevron" color="#C5C5C7" />
         </div>
 
         <div class="divider"></div>
@@ -176,7 +176,7 @@ useBackHandler(() => {
             <span class="setting-label">铃声</span>
             <span class="setting-sublabel">{{ clock.settings.ringtone }}</span>
           </div>
-          <ChevronRight class="setting-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight class="setting-chevron" color="#C5C5C7" />
         </div>
       </div>
     </div>

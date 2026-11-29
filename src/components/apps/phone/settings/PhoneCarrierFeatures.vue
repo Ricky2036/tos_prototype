@@ -57,7 +57,7 @@ defineExpose({
                 <span class="sim-badge">SIM 1</span>
                 <span class="row-label">中国电信</span>
               </div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
           </div>
 
@@ -69,7 +69,7 @@ defineExpose({
                 <div class="row-label">选择通话账号</div>
                 <div class="row-sub">{{ phoneStore.settings.carrierAccount }}</div>
               </div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
           </div>
         </div>
@@ -102,17 +102,17 @@ defineExpose({
 
             <div class="settings-row chevron-item">
               <div class="row-label">呼叫转移</div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
 
             <div class="settings-row chevron-item">
               <div class="row-label">呼叫限制</div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
 
             <div class="settings-row chevron-item no-sep">
               <div class="row-label">固定拨号 (FDN)</div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
           </div>
         </div>

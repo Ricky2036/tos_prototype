@@ -195,7 +195,7 @@ defineExpose({
               </div>
               <div class="right-summary">
                 <span class="badge-count">0</span>
-                <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
           </div>
@@ -210,7 +210,7 @@ defineExpose({
               </div>
               <div class="right-summary">
                 <span class="badge-count">{{ phoneStore.settings.blackList.length }}</span>
-                <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
 
@@ -221,7 +221,7 @@ defineExpose({
               </div>
               <div class="right-summary">
                 <span class="badge-count">0</span>
-                <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
           </div>
@@ -234,7 +234,7 @@ defineExpose({
                 <div class="row-label">拦截通知设置</div>
                 <div class="row-sub">{{ phoneStore.settings.blockNotify }}</div>
               </div>
-              <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+              <ChevronRight color="#C7C7CC" />
             </div>
           </div>
         </div>

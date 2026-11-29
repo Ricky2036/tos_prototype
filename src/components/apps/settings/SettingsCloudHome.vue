@@ -93,7 +93,7 @@ function handleServiceClick(serviceKey) {
           <div class="user-space-usage">
             <span class="space-highlight">23.37 MB</span>
             <span class="space-total"> / 40 GB</span>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
       </div>
@@ -117,7 +117,7 @@ function handleServiceClick(serviceKey) {
           <div class="drive-title">云盘</div>
           <div class="drive-sub">节省存储空间。</div>
         </div>
-        <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+        <ChevronRight class="chevron-icon" color="#C5C5C7" />
       </div>
 
       <!-- 3. “服务”分组卡片（视频核心：2列网格，支持全部与折叠切换） -->
@@ -275,7 +275,7 @@ function handleServiceClick(serviceKey) {
           <h2 class="apps-sync-title">使用云的应用</h2>
           <div class="apps-sync-all" @click="showToast('所有云应用同步管理')">
             <span>全部</span>
-            <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight color="#C5C5C7" />
           </div>
         </div>
 

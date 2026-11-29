@@ -143,7 +143,7 @@ function handleRelogin() {
               <div class="cell-title">云备份</div>
               <div class="cell-sub">设备数据备份、恢复与自动备份</div>
             </div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
         <!-- 个人信息 -->
@@ -156,7 +156,7 @@ function handleRelogin() {
           </div>
           <div class="cell-main">
             <div class="cell-title">个人信息</div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
 
@@ -173,7 +173,7 @@ function handleRelogin() {
               <div class="cell-title">账号安全</div>
               <div class="cell-sub">信息安全、密码管理</div>
             </div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
 
@@ -188,7 +188,7 @@ function handleRelogin() {
           </div>
           <div class="cell-main">
             <div class="cell-title">隐私与协议</div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
 
@@ -203,7 +203,7 @@ function handleRelogin() {
           </div>
           <div class="cell-main">
             <div class="cell-title">帮助中心</div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
 
@@ -221,7 +221,7 @@ function handleRelogin() {
               <div class="cell-title">版本</div>
               <div class="cell-sub">{{ account.version }}</div>
             </div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
       </div>
@@ -237,7 +237,7 @@ function handleRelogin() {
               <div class="cell-title">钱包</div>
               <div class="cell-sub">发现专属优惠福利</div>
             </div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
       </div>
@@ -261,7 +261,7 @@ function handleRelogin() {
               <div class="cell-title">{{ dev.name }}</div>
               <div v-if="dev.subtitle" class="cell-sub-accent">{{ dev.subtitle }}</div>
             </div>
-            <ChevronRight class="chevron-icon" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight class="chevron-icon" color="#C5C5C7" />
           </div>
         </div>
       </div>

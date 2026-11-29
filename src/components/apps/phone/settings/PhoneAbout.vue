@@ -46,7 +46,7 @@ defineExpose({
             <div class="row-label">开放源代码许可</div>
             <div class="row-sub">开放源代码软件的许可详情</div>
           </div>
-          <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+          <ChevronRight color="#C7C7CC" />
         </div>
       </div>
     </div>

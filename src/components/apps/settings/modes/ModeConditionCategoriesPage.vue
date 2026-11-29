@@ -121,7 +121,7 @@ function handleConfirmOption(val) {
           >
             <div class="condition-item-name">{{ item.title }}</div>
             <div class="condition-item-arrow">
-              <ChevronRight :size="18" color="#A1A1AA" :stroke-width="2.2" />
+              <ChevronRight color="#A1A1AA" />
             </div>
           </div>
         </div>

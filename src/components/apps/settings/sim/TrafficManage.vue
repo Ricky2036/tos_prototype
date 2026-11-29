@@ -132,7 +132,7 @@ function openRow(key) {
             <div class="tm-plan-divider"></div>
             <button type="button" class="tm-plan-all" data-testid="tm-all-plans" @click="open('plans')">
               全部套餐
-              <ChevronRight :size="15" color="#FFFFFF" :stroke-width="2.56" />
+              <ChevronRight color="#FFFFFF" />
             </button>
           </div>
 
@@ -182,7 +182,7 @@ function openRow(key) {
                   <span v-if="restCount" class="tm-icon-more">+{{ restCount }}</span>
                 </div>
               </div>
-              <ChevronRight class="tm-chevron" :size="18" color="currentColor" :stroke-width="2.13" />
+              <ChevronRight class="tm-chevron" color="currentColor" />
             </div>
           </div>
 
@@ -199,7 +199,7 @@ function openRow(key) {
                 <div class="tm-row-text">
                   <div class="tm-row-title">{{ row.title }}</div>
                 </div>
-                <ChevronRight class="tm-chevron" :size="18" color="currentColor" :stroke-width="2.13" />
+                <ChevronRight class="tm-chevron" color="currentColor" />
               </div>
             </div>
           </template>

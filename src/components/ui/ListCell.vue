@@ -49,7 +49,7 @@ const emit = defineEmits(['click'])
           <slot name="value">
             <span v-if="value" class="lc-value">{{ value }}</span>
           </slot>
-          <ChevronRight v-if="chevron" class="lc-chevron" :size="18" color="currentColor" :stroke-width="2.13" />
+          <ChevronRight v-if="chevron" class="lc-chevron" color="currentColor" />
         </slot>
       </div>
     </div>

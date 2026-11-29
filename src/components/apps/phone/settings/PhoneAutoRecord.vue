@@ -143,7 +143,7 @@ defineExpose({
                     <span v-if="phoneStore.settings.designatedNumbers.length > 0" class="badge-count">
                       {{ phoneStore.settings.designatedNumbers.length }}
                     </span>
-                    <ChevronRight :size="16" color="#C7C7CC" :stroke-width="2" />
+                    <ChevronRight color="#C7C7CC" />
                   </div>
                 </div>
 

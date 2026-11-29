@@ -129,7 +129,7 @@ function onRepeatConfirm(days) {
             <span class="dc-title">{{ i18n.t('dndScheduled') }}</span>
             <div class="dc-right">
               <span class="dc-val">{{ scheduleLabel }}</span>
-              <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+              <ChevronRight color="#C5C5C7" />
             </div>
           </div>
         </div>
@@ -143,7 +143,7 @@ function onRepeatConfirm(days) {
               <span class="dc-sub">{{ callsSubtitle }}</span>
             </div>
             <div class="dc-right">
-              <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+              <ChevronRight color="#C5C5C7" />
             </div>
           </div>
 
@@ -153,7 +153,7 @@ function onRepeatConfirm(days) {
               <span class="dc-sub">{{ appsSubtitle }}</span>
             </div>
             <div class="dc-right">
-              <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+              <ChevronRight color="#C5C5C7" />
             </div>
           </div>
 

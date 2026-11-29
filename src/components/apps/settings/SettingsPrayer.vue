@@ -509,7 +509,7 @@ function saveEdit() {
                 </div>
                 <div class="lc-right">
                   <span class="ms-time-val ai-auto-answer-status">{{ aiAutoAnswerStatusText }}</span>
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>
@@ -531,7 +531,7 @@ function saveEdit() {
                 <span class="lc-title">{{ i18n.t('startTime') }}</span>
                 <div class="lc-right">
                   <span class="ms-time-val">{{ editForm.startTime }}</span>
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>
@@ -540,7 +540,7 @@ function saveEdit() {
                 <span class="lc-title">{{ i18n.t('endTime') }}</span>
                 <div class="lc-right">
                   <span class="ms-time-val">{{ editForm.endTime }}</span>
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>
@@ -555,7 +555,7 @@ function saveEdit() {
                     </div>
                   </div>
                   <span v-else class="ms-time-val repeat-summary-val">{{ formatRepeatDaysSummary(editForm.repeatDays) }}</span>
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>
@@ -646,7 +646,7 @@ function saveEdit() {
                 <span class="lc-title">{{ tr('aiSelectVoice', '选择声音', 'Select Voice', 'ভয়েস নির্বাচন করুন') }}</span>
                 <div class="lc-right">
                   <span class="ms-time-val">{{ aiVoiceMale ? tr('voiceMale', '男', 'Male', 'পুরুষ') : tr('voiceFemale', '女', 'Female', 'মহিলা') }}</span>
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>
@@ -659,7 +659,7 @@ function saveEdit() {
               <div class="lc-main">
                 <span class="lc-title">{{ tr('aiCustomSettings', '自定义设置', 'Custom Settings', 'কাস্টম সেটিংস') }}</span>
                 <div class="lc-right">
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>
@@ -676,7 +676,7 @@ function saveEdit() {
                 </div>
                 <div class="lc-right">
                   <span class="ms-time-val">{{ tr('aiAfter5s', '响铃5 s后', 'After 5 s', '৫ সেকেন্ড পর') }}</span>
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>
@@ -709,7 +709,7 @@ function saveEdit() {
                 </div>
                 <div class="lc-right">
                   <span class="ms-time-val">{{ tr('off', '关闭', 'Off', 'বন্ধ') }}</span>
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>
@@ -738,7 +738,7 @@ function saveEdit() {
               <div class="lc-main">
                 <span class="lc-title">{{ tr('privacyPolicy', '隐私政策', 'Privacy Policy', 'গোপনীয়তা নীতি') }}</span>
                 <div class="lc-right">
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>
@@ -746,7 +746,7 @@ function saveEdit() {
               <div class="lc-main no-sep">
                 <span class="lc-title">{{ tr('userAgreement', '用户协议', 'User Agreement', 'ব্যবহারকারীর চুক্তি') }}</span>
                 <div class="lc-right">
-                  <ChevronRight class="cell-chevron" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+                  <ChevronRight class="cell-chevron" color="#C5C5C7" />
                 </div>
               </div>
             </div>

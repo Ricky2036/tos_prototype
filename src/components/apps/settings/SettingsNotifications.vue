@@ -357,7 +357,7 @@ const emit = defineEmits(['back-to-settings'])
             </div>
             <span class="pm-label">
               {{ i18n.t('nsHomeBadge') }}
-              <ChevronRight :size="15" color="#C5C5C7" :stroke-width="2.19" />
+              <ChevronRight color="#C5C5C7" />
             </span>
           </div>
         </div>

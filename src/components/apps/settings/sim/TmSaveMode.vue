@@ -41,7 +41,7 @@ const traffic = useTrafficStore()
         <div class="tm-row-text">
           <div class="tm-row-title">{{ TM_SAVE_MODE.unrestrictedTitle }}</div>
         </div>
-        <ChevronRight class="tm-chevron" :size="18" color="currentColor" :stroke-width="2.13" />
+        <ChevronRight class="tm-chevron" color="currentColor" />
       </div>
       </div>
 

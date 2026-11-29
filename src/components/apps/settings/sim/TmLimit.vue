@@ -89,7 +89,7 @@ function cancel() {
           <div class="tm-row-title">{{ TM_LIMIT.rowTitle }}</div>
         </div>
         <span class="tm-row-value" data-testid="tm-limit-value">{{ limitText }}</span>
-        <ChevronRight class="tm-chevron" :size="18" color="currentColor" :stroke-width="2.13" />
+        <ChevronRight class="tm-chevron" color="currentColor" />
       </div>
       </div>
 

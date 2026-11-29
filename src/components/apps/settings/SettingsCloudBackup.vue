@@ -535,7 +535,7 @@ function selectFreq(val) {
         <span class="cb-cell-state" :class="{ on: state.autoBackupOn }">
           {{ state.autoBackupOn ? '已开启' : '已关闭' }}
         </span>
-        <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+        <ChevronRight color="#C5C5C7" />
       </div>
 
       <!-- 本机备份 -->
@@ -567,7 +567,7 @@ function selectFreq(val) {
               <div class="cb-cell-sub">{{ state.cloudBackup.size }} GB | {{ state.cloudBackup.date }}</div>
             </div>
             <span class="cb-restore">恢复</span>
-            <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight color="#C5C5C7" />
           </div>
         </div>
         <div v-else class="cb-empty">暂无本机备份</div>
@@ -605,7 +605,7 @@ function selectFreq(val) {
                 </div>
               </div>
               <span class="cb-restore">恢复</span>
-              <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+              <ChevronRight color="#C5C5C7" />
             </div>
           </div>
         </div>
@@ -643,7 +643,7 @@ function selectFreq(val) {
                 </div>
               </div>
               <span class="cb-restore">恢复</span>
-              <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+              <ChevronRight color="#C5C5C7" />
             </div>
           </div>
         </div>
@@ -681,7 +681,7 @@ function selectFreq(val) {
                 </div>
               </div>
               <span class="cb-restore">恢复</span>
-              <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+              <ChevronRight color="#C5C5C7" />
             </div>
           </div>
         </div>
@@ -807,7 +807,7 @@ function selectFreq(val) {
               <div class="cb-cell-title">{{ cat.name }}</div>
               <div class="cb-cell-sub">{{ formatSize(cat.size, cat.unit) }}</div>
             </div>
-            <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+            <ChevronRight color="#C5C5C7" />
           </div>
         </div>
       </div>
@@ -985,7 +985,7 @@ function selectFreq(val) {
             <span>备份频率</span>
             <span class="cb-kv-dim">
               每 {{ state.autoFreq }} 天
-              <ChevronRight style="vertical-align: -2px; margin-left: 4px;" :size="18" color="#C5C5C7" :stroke-width="2.13" />
+              <ChevronRight style="vertical-align: -2px; margin-left: 4px;" color="#C5C5C7" />
             </span>
           </div>
           <div class="cb-kv-row pad">
@@ -1004,7 +1004,7 @@ function selectFreq(val) {
             <div class="cb-cell-title">备份数据类型</div>
             <div class="cb-cell-sub">已选 {{ selectedIds.size }}/{{ backupCategories.length }} 类（与手动备份共用）</div>
           </div>
-          <ChevronRight :size="18" color="#C5C5C7" :stroke-width="2.13" />
+          <ChevronRight color="#C5C5C7" />
         </div>
       </div>
     </div>

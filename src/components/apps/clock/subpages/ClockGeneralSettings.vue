@@ -24,7 +24,7 @@ const clock = useClockStore()
       <div class="settings-card card-padded">
         <div class="setting-item-column">
           <span class="setting-hint">双时钟设置，请前往设置 > 系统 > 日期与时间进行设置</span>
-          <ChevronRight :size="20" color="#666" :stroke-width="2.16" />
+          <ChevronRight color="#666" />
         </div>
       </div>
 
@@ -35,7 +35,7 @@ const clock = useClockStore()
           <span class="setting-label">国家/地区公共假期</span>
           <div class="setting-value-row">
             <span class="setting-value">{{ clock.settings.holidayRegion }}</span>
-            <ChevronRight :size="20" color="#666" :stroke-width="2.16" />
+            <ChevronRight color="#666" />
           </div>
         </div>
       </div>
