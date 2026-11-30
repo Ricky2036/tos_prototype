@@ -28,14 +28,17 @@ function openClock() {
 
 <template>
   <button v-if="props.wide" ref="widgetRef" type="button" class="widget wide-clock-widget" aria-label="打开时钟" @click="openClock">
-    <img :src="wideAsset('clock-face')" alt="">
+    <img class="wide-clock-face" :src="wideAsset('clock-face')" alt="">
     <span class="wide-clock-date">{{ wideDate }}</span>
-    <span class="wide-clock-temp" aria-label="温度 26 度">26°</span>
     <time class="wide-clock-time" :aria-label="wideTime">
       <svg viewBox="0 0 154 154" aria-hidden="true">
         <text x="77" y="97" text-anchor="middle">{{ wideTime }}</text>
       </svg>
     </time>
+    <span class="wide-clock-weather">
+      <img :src="wideAsset('clock-weather')" alt="">
+      <span aria-label="温度 26 度">26°</span>
+    </span>
   </button>
   <div v-else ref="widgetRef" class="widget clock-widget" @click="openClock">
     <svg class="cw-face" viewBox="0 0 120 120">
@@ -68,9 +71,21 @@ function openClock() {
 
 <style scoped>
 .wide-clock-widget { position:relative; display:block; padding:0; border:0; background:none; box-shadow:none; cursor:pointer; container-type:inline-size; }
-.wide-clock-widget img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.wide-clock-face { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
 .wide-clock-date {position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;top:14%;font:600 6.9cqw/1.2 var(--font-stack);color:#0008}
-.wide-clock-temp {position:absolute;left:50.5%;top:76.55%;font:600 6.9cqw/1.2 var(--font-stack);color:#0008;white-space:nowrap}
+/* Center the weather between the bottom of the numeral ink and the inner edge of the dial ticks. */
+.wide-clock-weather {
+  position: absolute;
+  inset: 75% 0 7.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  font: 600 6.9cqw/1.2 var(--font-stack);
+  color: #0008;
+  white-space: nowrap;
+}
+.wide-clock-weather img { width: 12cqw; height: auto; }
 .wide-clock-time,.wide-clock-time svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .wide-clock-time text {
   font-family:"Transsion Tecno pnum",-apple-system,"SF Pro Rounded","Arial Rounded MT Bold","Helvetica Neue",sans-serif;
