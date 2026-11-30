@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import GlassNavBar from '../../../ui/GlassNavBar.vue'
+import PlayIcon from '../../../ui/PlayIcon.vue'
 
 const emit = defineEmits(['back'])
 
@@ -29,9 +30,7 @@ const videoItems = [
         >
           <div class="video-preview-window" :style="{ background: item.bg }">
             <div class="play-icon-bubble">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF">
-                <path d="M8 5v14l11-7z" />
-              </svg>
+              <PlayIcon variant="sm" color="#FFFFFF" />
             </div>
             <div v-if="activeItem === item.id" class="current-badge">正在使用</div>
           </div>

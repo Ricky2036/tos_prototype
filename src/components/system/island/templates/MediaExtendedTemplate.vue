@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useOs16IslandStore } from '../../../../stores/os16IslandStore'
 
 import albumCover from '../../../../assets/island/media_extended/album_cover.png'
+import PlayIcon from '../../../ui/PlayIcon.vue'
 
 const store = useOs16IslandStore()
 
@@ -72,9 +73,7 @@ function onNext() {
         <svg v-if="isPlaying" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
           <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
         </svg>
-        <svg v-else width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M8 5v14l11-7z"/>
-        </svg>
+        <PlayIcon variant="md" color="currentColor" />
       </button>
 
       <button class="ctrl-btn" @click.stop="onNext" title="下一首">

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useOs16IslandStore } from '../../../../stores/os16IslandStore'
 
 import iconScreenRec from '../../../../assets/island/base/icon_screen_rec.svg'
+import PlayIcon from '../../../ui/PlayIcon.vue'
 
 const store = useOs16IslandStore()
 
@@ -47,9 +48,7 @@ function onStop() {
           <rect x="436.943" y="266.223" width="3.88889" height="15.5556" rx="1.11111" fill="white"/>
         </svg>
         <!-- 暂停后：复用音乐播放图标，保持统一纯白风格 -->
-        <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="white" style="margin-left: 2px;">
-          <path d="M8 5v14l11-7z"/>
-        </svg>
+        <PlayIcon variant="md" color="white" />
       </button>
 
       <!-- 结束并保存：Figma 原厂带圆角方块停止键 -->

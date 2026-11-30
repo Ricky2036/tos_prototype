@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useOs16IslandStore } from '../../../../stores/os16IslandStore'
+import PlayIcon from '../../../ui/PlayIcon.vue'
 
 const store = useOs16IslandStore()
 
@@ -45,9 +46,7 @@ function onToggleMute() {
           <rect x="492.943" y="466.223" width="3.88889" height="15.5556" rx="1.11111" fill="white"/>
         </svg>
         <!-- 暂停拾音：复用音乐播放图标，保持统一纯白风格与按键底色 -->
-        <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="white" style="margin-left: 2px;">
-          <path d="M8 5v14l11-7z"/>
-        </svg>
+        <PlayIcon variant="md" color="white" />
       </button>
     </div>
   </div>
