@@ -230,3 +230,29 @@ OneLeap 顶部返回钮（20px 左箭头）、通话中「更多」钮（26px �
 
 `ChevronRight` 现已支持 `direction="right|left|down|up"`，上/下方向盒子为 10.6 × 6.1，
 同样遵守「盒子 = 图标」。
+
+
+---
+
+## 收尾状态（2026-11-30 20:xx）
+
+**九个图标组件，262 处调用，全仓无重复内联实现。**
+
+| 组件 | 档位 | 调用 |
+|---|---|---|
+| `ChevronRight` | row 6.1×10.6 · inline 4.1×7.13 · 四方向 | 163 |
+| `TrashIcon` | action 18 · circle 20 · menu 16 | 18 |
+| `CheckIcon` | sm 10 · md 14 · lg 15.5 | 19 |
+| `CloseIcon` | 单档 20 | 18 |
+| `SearchIcon` | inline 14 · field 17 · large 33 | 17 |
+| `PhoneIcon` | action 18 · row 20 · dial 30 · hangup 34 | 9 |
+| `PlusIcon` | fab 26 · field 24 · row 21 | 8 |
+| `PlayIcon` | sm 18 · md 22 · lg 34 | 8 |
+| `SelectorIcon` | 单档 7.6×11.6（SIM 页双向箭头） | 2 |
+
+**不算「重复实现」、无需收敛的**：
+- `CLOCK_ICONS.*` / `GLYPHS.*` / `LIcon`：本来就是共享常量 / 组件，各处只是引用 + 传尺寸
+- 业务图形（Wi-Fi 弧线、蓝牙、锁、日历、电池等）：语义不重复，各画各的属正常
+
+**保留的 3 处自绘箭头**（语义不是列表行箭头，尺寸必须更大）：
+OneLeap 顶部返回钮（20px）、通话中「更多」钮（26px）、分享面板渠道 caret（7px）。
