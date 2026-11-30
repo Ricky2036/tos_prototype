@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import QuickAppSwitch from './QuickAppSwitch.vue'
 import { useSwipeGesture } from '../../composables/useSwipeGesture'
 import { useSpring } from '../../composables/useSpring'
 import { usePrivacyStore } from '../../stores/privacyStore'
@@ -22,6 +23,7 @@ const system = useSystemStore()
 const shareStore = useShareStore()
 const privacy = usePrivacyStore()
 const rootRef = ref(null)
+const quickSwitch = ref(null)
 const GESTURE_SPAN = 260 // 更小的满量程 → 同样位移给出更大进度，更跟手
 
 const { value: springVal, animateTo, snapTo } = useSpring(0, 'ios-snappy')
@@ -102,11 +104,18 @@ function clearDwellArm() {
   lastMoveAt = 0
 }
 
+onBeforeUnmount(clearDwellArm)
+
 const gesture = useSwipeGesture(rootRef, {
   axis: 'y',
   direction: -1,
   span: GESTURE_SPAN,
   threshold: 5,
+  alternateAxis: {
+    canStart: () => quickSwitch.value?.canStart(),
+    onProgress: (x) => quickSwitch.value?.move(x),
+    onRelease: (_, cancelled) => quickSwitch.value?.release(cancelled)
+  },
   canStart: () =>
     Boolean(privacy.settingsPage) ||
     system.baseLayer === 'app' ||
@@ -171,8 +180,15 @@ const gesture = useSwipeGesture(rootRef, {
       snapTo(p) // 无最近任务：保持原 hero 预览
     }
   },
-  onRelease(p, velocity) {
+  onRelease(p, velocity, cancelled) {
     clearDwellArm()
+    if (cancelled) {
+      system.switcherDwell = false
+      system.setSwitcherProgress(0)
+      system.resetSwitcherDrag()
+      animateTo(0)
+      return 0
+    }
     /* 第八轮（需求⑥）：松手即刻把「手指瞬时速度」清零 —— 速度项驱动的是
        弹性挤压（scaleX/scaleY 反向变化），松手后它必须立刻退场，
        否则卡片会带着形变停在原地。横向/纵向【位移】保留，由 AppSwitcher 的
@@ -229,6 +245,7 @@ function onTap() {
 </script>
 
 <template>
+  <QuickAppSwitch ref="quickSwitch" />
   <div ref="rootRef" class="home-indicator" @click="onTap">
     <div class="bar" :style="{ background: bg }"></div>
   </div>
@@ -258,4 +275,7 @@ function onTap() {
   pointer-events: none;
 }
 .home-indicator:active .bar { transform: scaleX(0.92); }
+@media (prefers-reduced-motion: reduce) {
+  :global(.screen-view.is-one-handed:has(> .home-indicator)) { transition: none !important; }
+}
 </style>

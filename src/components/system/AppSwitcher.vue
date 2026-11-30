@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { getApp } from '../../config/apps'
 import { resolveAppComponent } from '../apps/registry'
 import AppIcon from '../ui/AppIcon.vue'
@@ -8,6 +8,7 @@ import { useSystemStore } from '../../stores/systemStore'
 import { useHomeStore } from '../../stores/homeStore'
 import { useI18nStore } from '../../stores/i18nStore'
 import { useSpring } from '../../composables/useSpring'
+import { createVelocityTracker } from '../../utils/math'
 import { screenRef } from '../../utils/screenRef'
 import {
   DECK,
@@ -44,7 +45,7 @@ import TrashIcon from '../ui/TrashIcon.vue'
  * 最近任务切换器（App Switcher / Recent）—— 固定层级堆叠（不是 Coverflow）。
  *
  * Ricky 2026-09-12 七条硬规则，几何全部落在 src/utils/switcherDeck.js（纯函数 + 单测）：
- *   ① 层级关系不变：z 只由列表索引 i 决定（z = 10000 - i），永不随焦点变 →
+ *   ① 层级关系不变：z 只由列表索引 i 决定，永不随焦点变 →
  *      「顶层的卡片一直到滑动到屏幕外都要在顶层」。旧版 z 跟着「距焦点远近」算，
  *      拖到一半时顶层卡会被下面的卡盖住（他原话：最顶部的卡片还能跑到下面去）。
  *   ② 下层卡片缩小后藏在上层卡片下方：transform-origin: 0 0（左边缘钉住）+ 按层 0.94^k 缩小。
@@ -151,7 +152,7 @@ const previewScale = computed(() => metrics.value.previewScale)
 
 /* ---- 内部 z 层级 ----
    .app-switcher 自带层叠上下文，内部只须自洽。
-   堆叠卡 z = deckZ(i) = 10000 - i（固定，规则①）；chrome 永远压在最上。 */
+   每个普通槽位上方留一层给从该槽位飞出的卡片；chrome 永远压在最上。 */
 const Z_FOLLOW = 12000 // 跟手缩放卡（进场中，压在堆叠卡上）
 const Z_EXPAND = 13000 // 点卡片恢复的放大卡
 const Z_CHROME = 14000 // 底部垃圾桶
@@ -487,12 +488,14 @@ function clearLinger() {
  *   根本来不及盖住 hero。 */
 const expandHold = ref(false)
 let expandHoldTimer = null
+const flying = ref([])
 const visible = computed(
   () =>
     (system.appSwitcherOpen ||
       system.switcherProgress > 0 ||
       (linger.value && !system.activeAppId) ||
-      expandHold.value) &&
+      expandHold.value ||
+      flying.value.length > 0) &&
     !exitedHome.value
 )
 
@@ -623,6 +626,7 @@ const renderDeck = computed(
     /* 第十四轮·需求①：交接保持窗口内必须继续渲染放大卡 ——
        此刻 appSwitcherOpen 已假、deskPath 也假，不并入这一项就会整组卸载。 */
     expandHold.value ||
+    flying.value.length > 0 ||
     (deskPath.value && visible.value)
 )
 /** 桌面路径的【退场窗口】：进度已归零、靠 linger 撑着的那 340ms。
@@ -831,12 +835,15 @@ const dismissing = ref(null)
  * 成了常态（用户连续上滑）。用单值的话第二次删除会把第一张的飞出节点直接抹掉 ——
  * 第一张会在半空【凭空消失】，正是这个 bug 的另一种形状。
  *
- * 每一项冻结了删除瞬间的 `index / poseFocus / xFrac`：卡已经出列，位姿必须按
- * 【出列前】的堆叠参数算，否则飞出半途会被重排后的组横向带走。 */
-const flying = ref([])
-/* 与 `.switcher-card` 的飞出过渡同长（见 dismissingStyle 附近的 transition）。
-   到点只撤掉飞出节点，不再动数据 —— 数据早在删除那一帧就落定了。 */
+ * 每一项保存松手前已绘制的位姿，供飞出动画接续。 */
+const DISMISS_DISTANCE = 48
+const DISMISS_FLICK_DISTANCE = 18
+const DISMISS_FLICK_SPEED = 0.4 // logical px/ms
+const DISMISS_VELOCITY_WINDOW = 56
+const DISMISS_RELEASE_GRACE_MS = 32
+const DISMISS_RELEASE_IDLE_MS = 96
 const DISMISS_MS = 240
+const dismissAnimations = new Set()
 /* ---- 一键清理（需求⑩）的编排态 —— 同样必须声明在 watch 之前（TDZ）----
    clearing = 已武装：卡片拿到「飞出」专用过渡，但目标值还是原位（位姿不动）；
    clearGo  = 放行：下一帧才把目标值切到屏外。分两帧是必须的，与 resumeWithExpand
@@ -1039,8 +1046,7 @@ const renderedCards = computed(() => {
      「一帧跳到 −870px」的瞬移（`#13 -85 → #14 -870`）。
      用 `c.i >= f.index` 找插入点 ⇒ 单张删除时整个列表的 DOM 顺序与删除前逐位相同（零移动），
      飞出动画的 from-value 就还是它跟手结束时的位姿。
-     ⚠️ 连续删卡时先飞的那张仍可能被挪动一次（它已经飞了 100ms+，位移极小，可接受）；
-     要彻底解决得给飞出卡单独的渲染容器，本轮不做。 */
+     飞出动画沿用旧节点及已绘制位姿。 */
   for (const f of flying.value) {
     if (list.some((c) => c.id === f.id)) continue
     let at = list.findIndex((c) => c.i >= f.index)
@@ -1160,7 +1166,7 @@ function stackStyle(i) {
      `opacity = min(opacity, 1 + ddy/320)`（上滑越远越线性变淡，滑满 320px 全透明）。
      与第九轮入场那条「opacity 恒 1」是同一个道理：卡片的可见性由【位移】表达就够了，
      再叠淡出就成了「忽明忽暗」，而且上滑 110px 就要判定飞出，淡到 0.66 更像卡坏了。
-     松手时：过阈值 → 从当前位置直接飞出（飞出段的淡出见 dismissingStyle）；
+     松手时：过阈值 → 从当前位置直接飞出；
      未过阈值 → 靠 CSS 过渡弹回原位（drag 置空即恢复过渡，见 .is-dragging 规则）。
 
      vLetGo 是「松手后仍沿用一帧拖动态位姿」的接力棒：`.is-dragging` 摘掉的那一帧
@@ -1579,12 +1585,13 @@ function pickMode(dx, dy, maxMove) {
 }
 
 function onPointerDown(e) {
+  if (e.button !== 0) return
   /* 第二十七轮：**不再**因「有卡在飞」而 return —— 这正是 Ricky 报的 bug 的成因。
      删除早在松手那一帧就落定到数据层（见 dismissWithAnimation），飞出只是一段
      纯视觉动画，没有任何「未决状态」需要靠它来锁手势。
      仍然要挡的是【全局一次性动作】：一键清理（整组正在编排退场）与切换器关闭。
      复现证据：旧实现在删卡后 ≤140ms 内的第二次上滑 `drag` 恒为 null（完全没反应）。 */
-  if (clearing.value || system.switcherClosing) return
+  if (clearing.value || system.switcherClosing || !apps.value.length) return
   /* ---- 第二十轮：手势的【指针所有者】（Ricky 2026-09-16）----
    *
    * 原话：「多任务页面双指单次横滑触摸版，老是疯狂抖动」。
@@ -1630,7 +1637,10 @@ function onPointerDown(e) {
     if (!e.isPrimary) return
     drag.value = null
   }
+  const cardId = hitCardId(e)
   measure()
+  const root = rootRef.value
+  const scaleY = root.getBoundingClientRect().height / root.offsetHeight || 1
   vLetGo.value = null
   vt.length = 0
   vtPush(e.clientX, performance.now())
@@ -1638,18 +1648,20 @@ function onPointerDown(e) {
   cancelWheel()
   /* 第八轮：本次拖动要自己接管挤压量与跟手偏移 ——
      跟手偏移从「已释放」拉回满量程（0），挤压量从当前位置接管（focusSnap 即 stop+set 的同构做法）。 */
-  followFreeSnap(0)
+  if (!settledOne.value) followFreeSnap(0)
   dragSqueeze()
+  const verticalVelocity = createVelocityTracker(DISMISS_VELOCITY_WINDOW)
+  verticalVelocity.add(0, e.timeStamp)
   drag.value = {
     /* 第二十轮：本段手势的【所有者】。onPointerMove / onPointerUp 靠它把额外手指挡在门外，
        否则两指的 dx 会共用同一个 startX（见 onPointerDown 顶部的长注释）。 */
     pointerId: e.pointerId,
     startX: e.clientX,
     startY: e.clientY,
-    /* 第二十一轮：按下点的【不可变】副本。坐标连续性守卫会把 startX 搬到新基线上（见
-       onPointerMove），而「按下时手指落在哪张卡上」这件事必须永远只认最初那一点
-       （下面对 v 模式的 hitCardId 用的是它）—— 否则两指合并时命中判定会跟着瞬移漂走。 */
-    downX: e.clientX,
+    scaleY,
+    verticalVelocity,
+    lastUpDistance: 0,
+    lastVerticalAt: e.timeStamp,
     startFocus: focus.value,
     startT: performance.now(),
     mode: 'pending',
@@ -1661,7 +1673,7 @@ function onPointerDown(e) {
     modeTrace: [],
     dx: 0,
     dy: 0,
-    cardId: null,
+    cardId,
     vPx: 0,
     /* 指尖路径的最大位移（第八轮）：tap 判定不能再只看【松手那一刻】的 dx/dy。
        历史 bug（Ricky 第八轮需求①「点卡片左右可以，上下大块的空白区域则不行」）：
@@ -1685,6 +1697,13 @@ function onPointerMove(e) {
   if (!d) return
   /* 第二十轮·需求（双指横滑抖动）：非所有者的指针事件一律不参与本段手势（见 onPointerDown）。 */
   if (e.pointerId !== d.pointerId) return
+
+  if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) {
+    // The first unpressed move can arrive in place of mouse pointerup.
+    if (d.mode === 'v') onPointerUp(e, true)
+    else cancelPointerDrag(e)
+    return
+  }
 
   /* ---- 第二十一轮：手势输入的【坐标连续性守卫】（Ricky 2026-09-16）----
    *
@@ -1741,6 +1760,11 @@ function onPointerMove(e) {
 
   const dx = e.clientX - d.startX
   const dy = e.clientY - d.startY
+  const upDistance = -dy / d.scaleY
+  if (upDistance < d.lastUpDistance) d.verticalVelocity.reset()
+  d.verticalVelocity.add(upDistance, e.timeStamp)
+  d.lastUpDistance = upDistance
+  d.lastVerticalAt = e.timeStamp
   d.maxMove = Math.max(d.maxMove, Math.hypot(dx, dy))
   /* 模式判定（第十二轮重写 —— 见 pickMode 上方的长注释，含探针实测数据）。
      与旧实现的三点差别：
@@ -1757,15 +1781,7 @@ function onPointerMove(e) {
       const wasV = d.mode === 'v' || d.mode === 'down'
       d.modeTrace.push({ at: +d.maxMove.toFixed(1), from: d.mode, to: m })
       d.mode = m
-      if (m === 'v') {
-        /* 上滑移除：在【模式锁定这一刻】就把拖动对象钉死（用按下点取命中卡）。
-           不能等松手再 elementFromPoint —— 拖动期间卡片跟着手指上移、手指也可能滑出卡片
-           范围，松手时命中判定会失手（拿到卡片外面的遮罩 → 整次上滑删不掉）。 */
-        d.cardId = hitCardId({ clientX: d.downX, clientY: d.startY })
-        d.dy = dy
-      } else if (m === 'h' && wasV) {
-        d.dy = 0 // 改判成横滑 → 纵向跟手量清零，否则卡片会「半抬着」横向走
-      }
+      if (m === 'h' && wasV) d.dy = 0
     }
     if (d.mode === 'h' && Math.abs(dx) >= MODE_COMMIT_PX) d.modeFrozen = true
     if ((d.mode === 'v' || d.mode === 'down') && Math.abs(dy) >= MODE_COMMIT_PX) d.modeFrozen = true
@@ -1774,7 +1790,7 @@ function onPointerMove(e) {
     /* 上滑移除【跟手】（第七轮·批次 2，需求⑧）：旧代码在这一行直接 return，
        拖动全程卡片零纵向位移 → Ricky 原话「上滑删除卡片时，卡片未跟手上滑移动」。
        这里只记录位移，真正的位姿偏移由 stackStyle 逐帧直写（无过渡 → 严格跟手）。 */
-    d.dy = dy
+    d.dy = dy / d.scaleY
     return
   }
   if (d.mode !== 'h') {
@@ -1847,7 +1863,21 @@ const TAP_MS_MAX = 500
  * 于是 13~23px 的漂移全部落回点按（探针实测 12/16px 两条从 STAY 变 RESUME），
  * 而真正的横滑、上滑删卡与快甩完全不受影响。 */
 
-function onPointerUp(e) {
+function cancelPointerDrag(e) {
+  const d = drag.value
+  if (!d || (e?.pointerId != null && e.pointerId !== d.pointerId)) return
+  drag.value = null
+  releaseSqueeze()
+  if (d.mode === 'v') releaseVerticalPose(d)
+  if (d.mode === 'h') settleTo(Math.round(d.startFocus))
+}
+
+function onLostPointerCapture(e) {
+  // Mouse movement and release are tracked on window even after capture is lost.
+  if (e.pointerType !== 'mouse') cancelPointerDrag(e)
+}
+
+function onPointerUp(e, releaseFromMove = false) {
   if (expanding.value || expandHold.value || closing.value) return
   const d = drag.value
   if (!d) return
@@ -1861,9 +1891,21 @@ function onPointerUp(e) {
      快甩（|vFocus| ≥ FLICK_V_MIN 2.6 层/秒）并注入一个凭空的初速度（见 onPointerMove 的注释）。
      命中的落点仍用 e.clientX（那才是浏览器认为指针所在的位置）。 */
   const upJump = e.clientX - d.lastX
-  const px = e.pointerType === 'touch' && touchStepIsTeleport(upJump, d.steps) ? d.lastX : e.clientX
+  const useLastX = releaseFromMove || (e.pointerType === 'touch' && touchStepIsTeleport(upJump, d.steps))
+  const px = useLastX ? d.lastX : e.clientX
   const dx = px - d.startX
-  const dy = e.clientY - d.startY
+  const dy = releaseFromMove ? -d.lastUpDistance * d.scaleY : e.clientY - d.startY
+  // A release-only backward coordinate must not erase the drag the user just saw.
+  // An actual reversal arrives through pointermove and already updates lastUpDistance.
+  const upDistance = Math.max(-dy / d.scaleY, d.lastUpDistance)
+  const advancedOnRelease = upDistance > d.lastUpDistance
+  const sampleTime = advancedOnRelease ? e.timeStamp : d.lastVerticalAt
+  if (advancedOnRelease) d.verticalVelocity.add(upDistance, sampleTime)
+  const idle = Math.max(0, e.timeStamp - sampleTime - DISMISS_RELEASE_GRACE_MS)
+  const decay = Math.max(0, 1 - idle / (DISMISS_RELEASE_IDLE_MS - DISMISS_RELEASE_GRACE_MS))
+  const upSpeed = Math.max(0, d.verticalVelocity.velocity(sampleTime)) * decay
+  const dismissFlick = d.mode === 'v' && d.cardId &&
+    upDistance >= DISMISS_FLICK_DISTANCE && upSpeed >= DISMISS_FLICK_SPEED
   // 松手这一刻也采一个速度样本（并剔除 >100ms 的旧样本）→ 停住再松手 = 0 动量
   const tNow = performance.now()
   vtPush(px, tNow)
@@ -1921,20 +1963,9 @@ function onPointerUp(e) {
     settleFocus(vFocus, d.startFocus, e.pointerType === 'touch')
     return
   }
-  if (d.mode === 'v' && !tapIntent) {
-    /* 上滑移除判定：位移过半即飞出（阈值 110px 与旧的松手判据保持一致），
-       拖动对象优先取模式锁定时钉下的卡片，取不到再退回松手点的命中判定。
-
-       松手后把「拖动态位姿」再续一帧（vLetGo），下一帧才切目标态 —— 见 stackStyle
-       里 vLetGo 的注释：`.is-dragging` 摘掉的那一帧 transition 才生效，同帧改目标值
-       会退化成瞬移。 */
-    const cardId = d.cardId || hitCardId(e)
-    const willDismiss = !!cardId && dy < -110
-    vLetGo.value = { cardId: d.cardId, dy: Math.min(0, dy) }
-    requestAnimationFrame(() => {
-      vLetGo.value = null
-      if (willDismiss) dismissWithAnimation(cardId)
-    })
+  if (d.mode === 'v' && (!tapIntent || dismissFlick)) {
+    if (d.cardId && (upDistance >= DISMISS_DISTANCE || dismissFlick)) dismissWithAnimation(d, upSpeed)
+    else releaseVerticalPose(d)
     return
   }
   if (d.mode === 'down' && !tapIntent && dy > 80) {
@@ -1965,62 +1996,32 @@ function onPointerUp(e) {
   }
 }
 
-/* 取指针下的那张卡（返回 appId）。
-   ⚠️ 第十二轮修掉一个【只在真机/触摸路径上稳定复现】的失效 ——
-   旧实现 = `elementFromPoint(...)?.closest('.switcher-card')` 取【最上层】那张，
-   而跟手卡（.is-follow）会在 onPointerDown（followFreeSnap(0) ⇒ settledOne 失效）
-   之后由 Vue 立刻挂出来、【盖在顶层卡正上方】：它有 .switcher-card 但【没有 data-app-id】，
-   于是 closest 拿到它 → appId undefined → 返回 null。后果：
-     · mode='v' 的上滑删卡：cardId 恒 null ⇒ willDismiss 恒 false ⇒ 手机端上滑【永远删不掉】；
-     · 点顶层卡恢复：cardId 恒 null ⇒ 落到 else 分支 exitWithAnimation() ⇒ 点卡片【反而回桌面】。
-   为什么桌面 e2e 一直没抓到：这是竞态 —— 桌面鼠标路径「按下 → 第一帧 pointermove」之间
-   Vue 往往还没来得及补丁 DOM，closest 仍命中下面的堆叠卡；而触摸路径下手指按下与第一个
-   pointermove 之间至少隔一帧（还要走 Chrome 的 touch slop），DOM 必然已补丁 ⇒ 100% 命中跟手卡。
-   探针实测（/tmp/vwork/r12/probe-hit2.mjs，430×932 鼠标复刻 e2e 那一步）：按下 60ms 后
-   命中 "switcher-card is-follow | app=none"，松手后 recent 不变、baseLayer 仍为 'app'
-   —— 也就是说 e2e 里「上滑移除当前应用」那条断言在改前是 false。
-   新实现：沿层叠顺序（elementsFromPoint）往下找【第一张带 appId 的卡】，
-   跟手卡只是「同 app 的替身」，被跳过之后就落到它下面那张真卡上（两者本来就是同一个 app）。
-   同时给跟手卡也标上 data-app-id（见模板）—— 双保险，且语义正确：手指压着的就是它。
+function releaseVerticalPose(d) {
+  if (!d.cardId) return
+  vLetGo.value = { cardId: d.cardId, dy: d.dy }
+  const pose = vLetGo.value
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (vLetGo.value === pose) vLetGo.value = null
+  }))
+}
 
-   ⚠️ 第十四轮（需求①的两处连带修正）：命中失败后还要再按【标题行带】兜一次。
-   Ricky 原话：「点击多任务卡片…很高的概率会出现点击卡片仍然退出多任务回到桌面」、
-   「位于顶部的卡片无法通过鼠标上滑关闭」。
-   探针实测（/tmp/vwork/r14/probe-label.mjs，430×932 真实路径）：
-     · 卡顶 y=155，而「图标 + 应用名」那一行在 y=119..143（卡顶上方 36px = LABEL_ROW_H+LABEL_GAP）；
-     · 点 y=112~150 的任意一点，elementFromPoint 落到 .switcher-track / .switcher-dim
-       ⇒ 本函数返回 null ⇒ 点按走 exitWithAnimation()（回桌面）；
-     · 从同一片区域上滑 192px ⇒ cardId 恒 null ⇒ willDismiss 恒 false ⇒ 卡片纹丝不动。
-   而视觉上这行图标/名字就是卡片的标题行，用户当然会去点它、抓它。
-   兜底口径：卡宽 × 卡顶上方 (LABEL_ROW_H + LABEL_GAP) 的横带算作「这张卡」，
-   按 renderedCards 的顺序（顶层在前）取第一个匹配 ⇒ 顶层卡优先。
-
-   ⚠️ 第二十七轮：两条路径都必须【跳过飞出中的卡】（`data-flying` / `c.flying`）。
-   本轮把删除改成「数据立即出列 + 飞出节点独立存活 DISMISS_MS」，于是 DOM 里会短暂
-   存在一个「不属于 apps、只属于动画」的卡节点。它看上去和真卡一模一样、还盖在最上层，
-   若被判定为可命中，`tapIntent` 就会拿它的 appId 去 `resumeWithExpand(已删除的 app)`
-   —— 把一个刚被关掉的应用重新拉成全屏。这就是 Ricky 那句
-   「继续点击鼠标上滑下一个卡片，卡片直接消失」的另一半成因（第一半是槽位空窗 +
-   手势锁，见 dismissWithAnimation 的注释）。
-   判据一律读 DOM/节点上的 flying 标记，不再查 `dismissing.value` —— 连着删两张时
-   后者只记得【最后】一张（同一理由见 followYields 的注释）。 */
-function hitCardId(e) {
-  const els = document.elementsFromPoint(e.clientX, e.clientY)
-  for (const el of els) {
-    const card = el?.closest?.('.switcher-card')
-    if (!card) continue
-    if (card.dataset.flying) continue // 飞出节点：数据已出列，不可命中
-    const id = card.dataset.appId
-    if (id) return id
+function hitCardId({ clientX, clientY }) {
+  const root = rootRef.value
+  if (!root) return null
+  const selector = '.switcher-card[data-app-id]:not([data-flying])'
+  for (const element of document.elementsFromPoint(clientX, clientY)) {
+    const card = element.closest(selector)
+    if (card && root.contains(card)) return card.dataset.appId
   }
-  const band = DECK.LABEL_ROW_H + DECK.LABEL_GAP
-  const x = e.clientX
-  const y = e.clientY
-  for (const c of renderedCards.value) {
-    if (c.flying) continue // 同上：飞出节点不参与横带命中
-    const p = poseOf(c.i)
-    const w = cardW.value * p.scale
-    if (x >= p.x && x <= p.x + w && y >= p.y - band && y <= p.y) return c.id
+  // The labels are pointer-transparent. Test their bands in viewport coordinates.
+  const scaleY = root.getBoundingClientRect().height / root.offsetHeight
+  const band = (DECK.LABEL_ROW_H + DECK.LABEL_GAP) * scaleY
+  for (const card of root.querySelectorAll(selector)) {
+    if (!card.querySelector('.switcher-card-label')) continue
+    const { left, right, top } = card.getBoundingClientRect()
+    if (clientX >= left && clientX <= right && clientY >= top - band && clientY <= top) {
+      return card.dataset.appId
+    }
   }
   return null
 }
@@ -2232,67 +2233,57 @@ function releaseHiddenIcon(appId) {
 }
 
 /* 上滑移除：飞出 + 其余卡片弹簧重排 */
-function dismissWithAnimation(appId) {
-  const index = apps.value.indexOf(appId)
+async function dismissWithAnimation({ cardId, scaleY }, upSpeed) {
+  const index = apps.value.indexOf(cardId)
   if (index < 0) return
-  /* ① 冻结出列【前】的堆叠参数 —— 见 flying 声明处的长注释 */
-  const f = { id: appId, index, poseFocus: poseFocus.value, xFrac: xFrac.value }
-  /* ② 飞出节点 + 数据出列 + 重排，全部在【同一帧】提交。
-        Vue 把这三处改动批在同一次 flush，renderedCards 只会重算一次：
-        飞出卡由 flying 补回，其余卡的 index 已经前移 ⇒ 视觉上是
-        「删掉一张、后面的立刻补位」，不会出现旧实现那种 240ms 的空窗。 */
-  flying.value = [...flying.value.filter((x) => x.id !== appId), f]
-  dismissing.value = appId
-  /* ⚠️ releaseHiddenIcon 必须先于 dismissApp：后者会把 activeAppId 置空，
-     之后再判断就查不到了（第十五轮的桌面图标消失 bug）。 */
-  releaseHiddenIcon(appId)
-  system.dismissApp(appId)
-  /* ⚠️ 第二十七轮补（Ricky 2026-09-18 20:52 报「删除卡片以后会闪」）：
-     **只有焦点真的要走时才 settleTo**。删掉顶卡 / 中间卡时 focus 不变（后车直接占它的槽位），
-     此时调 settleTo 会把 `focusMoving` 点亮 ⇒ 根节点挂上 `is-focus-moving`
-     ⇒ 通用过渡规则被 `:not(.is-focus-moving)` 排除 ⇒ **整组补位卡在同一帧瞬移到位**。
-     探针实测（/tmp/vwork/r30/probe-flash.mjs，t=390.3ms 那一帧）：
-       rootCls = `is-focus-moving is-dismissing`，补位卡 transitionDuration = **0s**
-       camera 173→155、notes 190→173 一帧完成，亮度从深度压暗瞬切回全亮，z 同时抬档
-       —— 观感就是「删卡后闪一下」。
-     ⚠️ 这个瞬移【不是本轮新引入的】：第二十六轮在同一位置同样瞬移一下，基线日志
-       /tmp/vwork/r30/base-r26.log（t=607.6ms，`is-focus-moving` + `tdur=0s`）可查。
-       本轮只是把数据出列提前到松手那一帧，于是瞬移从「240ms 后的静止时刻」挪到了
-       「松手那一帧」—— 正好落在眼睛盯着运动、且飞出卡还在屏内的时刻，所以被看见。
-     反过来，焦点越界（删末卡导致 focus > 新长度−1）时移动是必须的：那时位置由 rAF
-     逐帧直写，focusMoving 必须点亮，挂着 CSS 过渡会被二次低通成滞后。
-     ⚠️ 判据【不能】下移到 settleTo() 里统一做：松手吸附路径存在「cur === idx 但位姿仍需
-       由 JS 逐帧演进」的情形（跟手卡让位 / 回弹），在那里省掉这个类会把位姿演进改成 CSS 过渡。 */
-  const want = Math.max(0, Math.min(apps.value.length - 1, Math.round(focus.value)))
-  if (Math.abs(want - focus.value) > 1e-4) settleTo(want)
-  /* ③ 到点只撤飞出节点 —— 数据早在②就落定了，这里不再碰 apps / 焦点。
-       用 id 过滤而不是整表清空：连续删卡时上一张可能还在飞。 */
-  setTimeout(() => {
-    flying.value = flying.value.filter((x) => x.id !== appId)
-    if (!flying.value.length) dismissing.value = null
-  }, DISMISS_MS)
-}
-
-/** 飞出卡的位姿。
- *  @param f flying 里的一项（含冻结的 index / poseFocus / xFrac）。
- *  ⚠️ 第二十七轮起不再接收「列表里的 i」：卡已出列，index 会随重排前移，
- *     若跟着实时 poseFocus 算，飞出半途会被重排后的组横向带走。 */
-function dismissingStyle(f) {
-  const p = deckPose(f.index - f.poseFocus, metrics.value, f.xFrac)
-  return {
-    width: cardW.value + 'px',
-    height: cardH.value + 'px',
-    transform: `translate3d(${p.x}px, ${p.y - screenH.value * 1.1}px, 0) scale(${p.scale})`,
-    /* 第十二轮（需求②口径延伸到飞出段）：纯位移飞出，不淡出。
-       旧值 opacity: 0 会与 `opacity 0.22s ease` 那条过渡合起来把卡「边飞边化掉」；
-       而 Ricky 的诉求是「取消上滑过程中的透明度变化」，上滑跟手 + 松手飞出是同一个
-       连续动作，只改跟手段会留半截。同为离场语义的 clearingStyle（一键清理）
-       第九轮就已经定成 `opacity: 1`（参考视频末帧残余卡条仍纯白）—— 两条统一。 */
-    opacity: 1,
-    zIndex: deckZ(f.index),
-    borderRadius: RADIUS.value + 'px',
-    '--card-radius': RADIUS.value + 'px'
+  const card = rootRef.value?.querySelector(`.is-deck[data-app-id="${CSS.escape(cardId)}"]`)
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const start = card && !reducedMotion ? getComputedStyle(card) : null
+  const flight = start && {
+    id: cardId,
+    index,
+    style: {
+      transform: start.transform,
+      filter: start.filter,
+      zIndex: deckZ(index) + 1,
+      width: cardW.value + 'px',
+      height: cardH.value + 'px',
+      borderRadius: RADIUS.value + 'px',
+      '--card-radius': RADIUS.value + 'px'
+    }
   }
+  const end = flight && new DOMMatrix(flight.style.transform)
+  let distance = 0
+  if (flight) {
+    // End just beyond the top edge so acceleration remains visible throughout the exit.
+    const outside = card.getBoundingClientRect().bottom - rootRef.value.getBoundingClientRect().top
+    distance = Math.max(0, outside / scaleY) + 24
+    end.m42 -= distance
+    flying.value = [...flying.value, flight]
+    dismissing.value = cardId
+  }
+  releaseHiddenIcon(cardId)
+  system.dismissApp(cardId)
+  const want = Math.max(0, Math.min(apps.value.length - 1, Math.round(focus.value)))
+  if (apps.value.length && Math.abs(want - focus.value) > 1e-4) settleTo(want)
+  if (!flight) return
+
+  await nextTick()
+  if (card.isConnected) {
+    // Constant acceleration with the finger's release speed as the initial slope.
+    const duration = Math.min(DISMISS_MS, distance / upSpeed)
+    const slope = upSpeed * duration / distance
+    const easing = `cubic-bezier(${1 / 3}, ${slope / 3}, ${2 / 3}, ${(1 + slope) / 3})`
+    const animation = card.animate(
+      [{ transform: flight.style.transform }, { transform: end.toString() }],
+      { duration, easing, fill: 'both' }
+    )
+    dismissAnimations.add(animation)
+    await animation.finished.catch(() => {})
+    dismissAnimations.delete(animation)
+  }
+  flying.value = flying.value.filter((f) => f.id !== cardId)
+  if (!flying.value.length) dismissing.value = null
 }
 
 /* 点卡片恢复：卡位 →（围绕中心 scale 放大）→ 全屏，再正式切到 AppWindow（无缝衔接）。
@@ -2406,7 +2397,7 @@ function cardStyle(id, i) {
   /* 第二十七轮：飞出卡按 id 去 flying 里查（判据由 `id === dismissing.value` 换掉）——
      连续删卡时可能有两张同时在飞，单值判据会让先飞的那张丢掉自己的位姿。 */
   const fly = flying.value.find((x) => x.id === id)
-  if (fly) return dismissingStyle(fly)
+  if (fly) return fly.style
   if (id === expanding.value) return expandingStyle(i)
   return stackStyle(i)
 }
@@ -2636,6 +2627,10 @@ onMounted(() => {
         设置页那种自带可滚列表会被横滑滚起来）。
      代价是 DevTools 可能提示「非 passive 的 wheel 监听」——那是开发期提示，
      与正确性无关；轮询事件里我们先判 deltaX 再拦，纯纵向滚轮原样放行。 */
+  window.addEventListener('pointermove', onPointerMove, true)
+  window.addEventListener('pointerup', onPointerUp, true)
+  window.addEventListener('pointercancel', cancelPointerDrag, true)
+  window.addEventListener('blur', cancelPointerDrag)
   window.addEventListener('wheel', onWheel, { passive: false })
 })
 watch(rootRef, (el) => { if (el) measure() })
@@ -2648,6 +2643,11 @@ onBeforeUnmount(() => {
   clearTimeout(expandTimer)
   clearTimeout(expandHoldTimer)
   cancelWheel()
+  for (const animation of dismissAnimations) animation.cancel()
+  window.removeEventListener('pointermove', onPointerMove, true)
+  window.removeEventListener('pointerup', onPointerUp, true)
+  window.removeEventListener('pointercancel', cancelPointerDrag, true)
+  window.removeEventListener('blur', cancelPointerDrag)
   window.removeEventListener('wheel', onWheel)
 })
 </script>
@@ -2657,11 +2657,10 @@ onBeforeUnmount(() => {
     v-if="visible"
     ref="rootRef"
     class="app-switcher"
-    :class="{ 'is-dragging': !!drag, 'is-focus-moving': focusMoving, 'is-home-entrance': homeEntranceFollowing, 'is-home-retreat': homeRetreat, 'is-dismissing': !!dismissing || !!expanding, 'is-closing': closing, 'is-resuming': !!expanding || expandHold }"
+    :class="{ 'is-dragging': !!drag, 'is-focus-moving': focusMoving, 'is-home-entrance': homeEntranceFollowing, 'is-home-retreat': homeRetreat, 'is-dismissing': !!dismissing || !!expanding, 'is-closing': closing, 'is-resuming': !!expanding || expandHold, 'is-empty-flight': !system.appSwitcherOpen && flying.length > 0 }"
     @pointerdown="onPointerDown"
-    @pointermove="onPointerMove"
-    @pointerup="onPointerUp"
-    @pointercancel="onPointerUp"
+    @lostpointercapture="onLostPointerCapture"
+    @dragstart.prevent
   >
     <!-- 背景模糊压暗：跟手势进度淡入；点空白退场时归零（桌面立刻现形，需求④） -->
     <div class="switcher-dim" :style="{ opacity: dimOpacity }"></div>
@@ -2705,7 +2704,7 @@ onBeforeUnmount(() => {
       <!-- 堆叠卡片组：切换器打开后渲染；桌面路径在【手势进行中】就要渲染，
            否则上滑期间屏幕上一张卡都没有（只剩黑遮罩）= 盲滑，手感极差。
            前卡在进场进度 <1 时由跟手卡顶替（同位姿无缝交接），其余卡片按进度淡入。
-           层级由 deckZ(i) = 10000 - i 决定 —— 顶卡一直到最后飞出屏幕都在最上层。
+           飞出卡留在原槽位上方、前一槽位下方。
            ⚠️ 第十六轮：整组外面包一层 .switcher-deck-group，承载「随跟手卡同步缩放/位移」
            的群组变换（见 deckGroupStyle）。**不能**把这层变换加在 .switcher-track 上 ——
            跟手卡也是 track 的子节点，会被一并缩放（双重缩放）。 -->
@@ -2873,19 +2872,9 @@ onBeforeUnmount(() => {
     opacity 0.22s ease,
     filter 0.28s ease;
 }
-/* 飞出卡（第二十七轮）单独一条 —— **必须豁免上面那三条排除**。
-   理由：飞出卡的 transform 只由 `dismissingStyle` 写一次，不参与焦点推进，
-   不存在「被逐帧直写二次低通」的风险；反过来，被那三条排除会让它退化成瞬移：
-     · `is-focus-moving`：`dismissWithAnimation` 里的 `settleTo` 会在【删除那一帧】
-       点亮它，实测飞出从 240ms 平滑上移变成「一帧跳到 −870px」
-       （/tmp/vwork/r29/shot-dismiss.mjs：`#13 files@-85 → #14 files@-870`）；
-     · `is-dragging`：删除后立刻拖下一张时，前一张的飞出动画会被后一段手势掐断；
-     · `is-home-entrance`：同上，桌面进场期删卡。
-   时长与 AppSwitcher.vue 的 `DISMISS_MS`(240) 必须同源。 */
-.app-switcher .switcher-card[data-flying] {
-  transition:
-    transform 240ms cubic-bezier(0.32, 1.16, 0.6, 1),
-    opacity 0.22s ease;
+.app-switcher.is-empty-flight,
+.switcher-card[data-flying] {
+  pointer-events: none;
 }
 
 /* 跟手卡的标签锚点（第九轮，需求①）——

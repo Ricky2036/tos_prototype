@@ -15,7 +15,8 @@ import { clamp, rubberBand, createVelocityTracker } from '../utils/math'
  *                                      //   deltaPx = 主轴位移（带橡皮筋）；
  *                                      //   otherPx = 【副轴】原始位移（第八轮新增，
  *                                      //   需求⑥「X、Y 轴共同跟手」要用它做横向跟随）
- *   onRelease(p, velocity) => target // 松手：返回 0|1 作为弹簧落点；velocity 单位 progress/s
+ *   alternateAxis,        // 可选的副轴手势，包含 canStart / onProgress(px) / onRelease(px, cancelled)
+ *   onRelease(p, velocity, cancelled) => target // 松手：返回 0|1 作为弹簧落点；velocity 单位 progress/s
  * })
  *
  * 关键点：pointerdown 在元素上，move/up/cancel 挂在 window 上 ——
@@ -33,12 +34,17 @@ export function useSwipeGesture(elRef, options) {
     canStart = null,
     onStart = null,
     onProgress = null,
-    onRelease = null
+    onRelease = null,
+    alternateAxis = null
   } = options
 
   let el = null
   let tracking = false   // 已按下，等待方向锁定
   let captured = false   // 方向已锁定，手势归我
+  let pointerId = null
+  let primaryAllowed = false
+  let alternateAllowed = false
+  let useAlternate = false
   let startPos = 0
   let startOther = 0
   let lastDelta = 0
@@ -65,10 +71,14 @@ export function useSwipeGesture(elRef, options) {
 
   function onPointerDown(e) {
     if (e.button != null && e.button !== 0) return
-    if (canStart && !canStart(e)) return
-    if (!inEdgeZone(e)) return
+    if (tracking || e.isPrimary === false || !inEdgeZone(e)) return
+    primaryAllowed = !canStart || canStart(e)
+    alternateAllowed = Boolean(alternateAxis && (!alternateAxis.canStart || alternateAxis.canStart(e)))
+    if (!primaryAllowed && !alternateAllowed) return
     tracking = true
     captured = false
+    useAlternate = false
+    pointerId = e.pointerId
     startPos = posOf(e)
     startOther = otherOf(e)
     lastDelta = 0
@@ -78,32 +88,41 @@ export function useSwipeGesture(elRef, options) {
     window.addEventListener('pointermove', onPointerMove, true)
     window.addEventListener('pointerup', onPointerUp, true)
     window.addEventListener('pointercancel', onPointerCancel, true)
+    window.addEventListener('blur', onBlur)
   }
 
   function unbindWindow() {
     window.removeEventListener('pointermove', onPointerMove, true)
     window.removeEventListener('pointerup', onPointerUp, true)
     window.removeEventListener('pointercancel', onPointerCancel, true)
+    window.removeEventListener('blur', onBlur)
   }
 
   function onPointerMove(e) {
-    if (!tracking) return
+    if (!tracking || e.pointerId !== pointerId) return
     const delta = (posOf(e) - startPos) * direction
     const otherDelta = otherOf(e) - startOther
 
     if (!captured) {
       // 方向锁定：主轴位移超阈值且明显大于副轴
       if (Math.abs(delta) < threshold && Math.abs(otherDelta) < threshold) return
-      if (Math.abs(otherDelta) > Math.abs(delta) * 1.2) {
-        tracking = false // 让位给其他滚动/手势
+      useAlternate = Math.abs(otherDelta) > Math.abs(delta) * 1.2
+      if (useAlternate ? !alternateAllowed : !primaryAllowed || delta < 0) {
+        tracking = false
         unbindWindow()
         return
       }
-      if (delta < 0) { tracking = false; unbindWindow(); return } // 反方向不接管
       captured = true
       tracker.reset()
       tracker.add(0)
-      onStart && onStart()
+      if (!useAlternate) onStart?.()
+    }
+
+    if (useAlternate) {
+      lastDelta = otherDelta
+      alternateAxis.onProgress(otherDelta)
+      e.preventDefault?.()
+      return
     }
 
     let d = delta
@@ -121,22 +140,27 @@ export function useSwipeGesture(elRef, options) {
   }
 
   /** 结束（松手或系统取消）：有捕获就走完整 release 流程，绝不留下悬空进度 */
-  function finish(e, cancelled) {
+  function finish(cancelled) {
     if (!tracking) return
     tracking = false
     unbindWindow()
     if (!captured) return
     captured = false
     dragEndAt = Date.now()
+    if (useAlternate) {
+      alternateAxis.onRelease(lastDelta, cancelled)
+      return
+    }
     const vPx = cancelled ? 0 : tracker.velocity()  // px/ms
     const vProgress = (vPx * 1000) / span           // progress/s
     const p = clamp(lastDelta / span, 0, 1)
-    const target = onRelease ? onRelease(p, vProgress) : (p > 0.5 ? 1 : 0)
+    const target = onRelease ? onRelease(p, vProgress, cancelled) : (p > 0.5 ? 1 : 0)
     return target
   }
 
-  function onPointerUp(e) { finish(e, false) }
-  function onPointerCancel(e) { finish(e, true) }
+  function onPointerUp(e) { if (e.pointerId === pointerId) finish(false) }
+  function onPointerCancel(e) { if (e.pointerId === pointerId) finish(true) }
+  function onBlur() { finish(true) }
 
   onMounted(() => {
     el = elRef.value
