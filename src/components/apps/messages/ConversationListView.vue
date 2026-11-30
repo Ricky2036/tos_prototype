@@ -314,9 +314,7 @@ function dismissCloud() {
               </div>
               <div v-if="card.snippet" class="row-snippet">{{ card.snippet }}</div>
             </div>
-            <svg v-if="card.kind === 'enterprise' && !selectMode" class="row-chevron" width="9" height="16" viewBox="0 0 9 16" fill="none">
-              <path d="M1.4 1.6L7.4 8l-6 6.4" stroke="#C3C3C5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <ChevronRight v-if="card.kind === 'enterprise' && !selectMode" class="row-chevron" color="#C3C3C5" />
             <span v-if="selectMode" class="check" :class="{ on: selected.has(card.id) }">
               <svg v-if="selected.has(card.id)" width="12" height="12" viewBox="0 0 24 24" fill="none">
                 <path d="M5.5 12.4l4.2 4.2 8.8-9.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />

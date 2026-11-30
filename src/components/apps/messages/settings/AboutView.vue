@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18nStore } from '../../../../stores/i18nStore'
 import { msgText } from '../msgData'
 import MsgTopBar from '../components/MsgTopBar.vue'
+import ChevronRight from '../../../ui/ChevronRight.vue'
 
 /** 关于（真机 AboutActivity）：单行「版本号 / 17.0.0.078」 */
 const i18n = useI18nStore()
@@ -20,7 +21,7 @@ const emit = defineEmits(['back'])
             <div class="title">{{ t('version') }}</div>
             <div class="value">17.0.0.078</div>
           </div>
-          <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M1.4 1.6L7.4 8l-6 6.4" stroke="#C3C3C5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <ChevronRight color="#C3C3C5" />
         </div>
       </div>
     </div>
