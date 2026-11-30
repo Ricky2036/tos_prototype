@@ -12,6 +12,7 @@ import AddCustomModeModal from './modes/AddCustomModeModal.vue'
 import HistoryModal from './modes/HistoryModal.vue'
 import PlusIcon from '../../ui/PlusIcon.vue'
 import SearchIcon from '../../ui/SearchIcon.vue'
+import CloseIcon from '../../ui/CloseIcon.vue'
 
 const emit = defineEmits(['back'])
 
@@ -244,9 +245,7 @@ function handleSearchResultClick(item) {
               autofocus
             />
             <button v-if="searchQuery" class="search-clear-btn" @click="searchQuery = ''">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                <path d="M18 6 6 18M6 6l12 12"/>
-              </svg>
+              <CloseIcon color="currentColor" />
             </button>
           </div>
           <button class="search-cancel-btn" @click="isSearching = false; searchQuery = ''">

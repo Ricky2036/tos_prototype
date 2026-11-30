@@ -28,6 +28,7 @@ import { formatRelativeTime } from '../../../utils/timeFormat'
 import { CLOCK_ICONS } from '../../apps/clock/clockIcons'
 import { GLYPHS } from '../../../assets/icons/glyphs'
 import ChevronRight from '../../ui/ChevronRight.vue'
+import CheckIcon from '../../ui/CheckIcon.vue'
 
 const i18n = useI18nStore()
 const notificationsStore = useNotificationsStore()
@@ -768,17 +769,17 @@ const emit = defineEmits(['back-to-settings'])
             <div class="ns-remind-card" :class="{ on: appToggles.lockScreen }" @click="toggleAppSetting('lockScreen')">
               <div class="phone-mini"><span class="pm-time">09:26</span><div class="pm-bars"><i class="pm-bg"></i><i class="pm-green"></i></div></div>
               <span class="pm-label">{{ i18n.t('nsLockScreenNotif') }}</span>
-              <span class="pm-check" :class="{ on: appToggles.lockScreen }"><svg v-if="appToggles.lockScreen" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="pm-check" :class="{ on: appToggles.lockScreen }"><CheckIcon v-if="appToggles.lockScreen" variant="sm" color="#fff" /></span>
             </div>
             <div class="ns-remind-card" :class="{ on: appToggles.floating }" @click="toggleAppSetting('floating')">
               <div class="phone-mini"><span class="pm-green pm-top"></span></div>
               <span class="pm-label">{{ i18n.t('nsFloatingNotif') }}</span>
-              <span class="pm-check" :class="{ on: appToggles.floating }"><svg v-if="appToggles.floating" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="pm-check" :class="{ on: appToggles.floating }"><CheckIcon v-if="appToggles.floating" variant="sm" color="#fff" /></span>
             </div>
             <div class="ns-remind-card" :class="{ on: appToggles.badge }" @click="toggleAppSetting('badge')">
               <div class="phone-mini pm-grid-wrap"><div class="pm-grid"><i v-for="i in 16" :key="i" class="pm-cell" :class="{ badge: i === 3 }"></i></div></div>
               <span class="pm-label">{{ i18n.t('nsHomeBadge') }}</span>
-              <span class="pm-check" :class="{ on: appToggles.badge }"><svg v-if="appToggles.badge" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="pm-check" :class="{ on: appToggles.badge }"><CheckIcon v-if="appToggles.badge" variant="sm" color="#fff" /></span>
             </div>
           </div>
 

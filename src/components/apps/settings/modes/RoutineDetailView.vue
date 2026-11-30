@@ -6,6 +6,7 @@ import GlassNavBar from '../../../ui/GlassNavBar.vue'
 import RoutineConditionPicker from './RoutineConditionPicker.vue'
 import RoutineActionPicker from './RoutineActionPicker.vue'
 import PlusIcon from '../../../ui/PlusIcon.vue'
+import CloseIcon from '../../../ui/CloseIcon.vue'
 
 const props = defineProps({
   routineData: {
@@ -154,9 +155,7 @@ function handleShare() {
               <div class="logic-item-value">{{ cond.value }}</div>
             </div>
             <button v-if="isEditing" class="remove-item-btn" @click="removeCondition(idx)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                <path d="M18 6 6 18M6 6l12 12"/>
-              </svg>
+              <CloseIcon color="currentColor" />
             </button>
           </div>
 
@@ -188,9 +187,7 @@ function handleShare() {
               <div class="logic-item-value">{{ act.value }}</div>
             </div>
             <button v-if="isEditing" class="remove-item-btn" @click="removeAction(idx)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                <path d="M18 6 6 18M6 6l12 12"/>
-              </svg>
+              <CloseIcon color="currentColor" />
             </button>
           </div>
 

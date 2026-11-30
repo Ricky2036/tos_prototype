@@ -1,4 +1,5 @@
 <script setup>
+import CheckIcon from './CheckIcon.vue'
 /**
  * 行内下拉菜单（AnchorMenu）
  *
@@ -33,9 +34,7 @@ function pick(value) {
           @click="pick(opt.value)"
         >
           <span class="anchor-label">{{ opt.label }}</span>
-          <svg v-if="opt.value === modelValue" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F6BF5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
+          <CheckIcon variant="sm" color="currentColor" />
         </button>
       </div>
     </div>
