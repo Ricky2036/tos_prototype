@@ -99,7 +99,7 @@ function openMenu(e) {
       <div class="group-title">{{ t('simCardSettings') }}</div>
       <div class="card">
         <div class="row sim-row" data-msg-xm-sim>
-          <span class="sim-icon"><MsgSimIcon :size="26" /></span>
+          <span class="sim-icon"><MsgSimIcon variant="row" /></span>
           <div class="texts">
             <div class="title">{{ t('simSmsSub') }}</div>
             <div class="value">+8613200007890</div>

@@ -18,7 +18,7 @@ const emit = defineEmits(['back'])
     <div class="sub-scroll scrollable">
       <div class="card">
         <div class="row" data-msg-sim-sms>
-          <span class="sim-icon"><MsgSimIcon :size="26" /></span>
+          <span class="sim-icon"><MsgSimIcon variant="row" /></span>
           <div class="texts">
             <div class="title">{{ t('simSmsSub') }}</div>
             <div class="value">+8613200007890</div>

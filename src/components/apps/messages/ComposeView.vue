@@ -82,7 +82,7 @@ function sendNow() {
           @keyup.enter="sendNow"
         />
         <button class="sim-btn" type="button" data-msg-sim aria-label="SIM">
-          <MsgSimIcon :size="22" />
+          <MsgSimIcon variant="bar" />
         </button>
       </div>
       <div class="send-slot">
