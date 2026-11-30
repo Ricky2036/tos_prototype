@@ -19,17 +19,16 @@ export function rubberBand(offset, dim, factor = 0.55) {
  *    松手瞬间的速度门槛判定（如 HomeIndicator 的停驻激活 |v| ≤ 0.8）被误杀 →
  *    手指明明停了一两秒，却怎么都进不了 Recently。
  *    加上时间裁剪后：停住超过 100ms 就没有动量，velocity() 返回 0，符合物理直觉。 */
-export function createVelocityTracker() {
+export function createVelocityTracker(windowMs = 100) {
   const samples = []
-  const WINDOW = 100
   return {
     add(pos, time = performance.now()) {
       samples.push({ pos, time })
-      const cutoff = time - WINDOW
+      const cutoff = time - windowMs
       while (samples.length > 2 && samples[0].time < cutoff) samples.shift()
     },
     velocity(now = performance.now()) {
-      while (samples.length > 1 && now - samples[0].time > WINDOW) samples.shift()
+      while (samples.length > 1 && now - samples[0].time > windowMs) samples.shift()
       if (samples.length < 2) return 0
       const first = samples[0]
       const last = samples[samples.length - 1]

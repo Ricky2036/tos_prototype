@@ -273,8 +273,8 @@ check('最旧的应用（settings）不渲染卡片', !rows.some((r) => r.id ===
   const byIndex = ['calculator', 'camera', 'phone']
   const zs = byIndex.map((id) => rows.find((r) => r.id === id)?.z)
   check(
-    'z 层级仅由列表索引决定（每层恰好差 1，越小越靠上）',
-    zs.every((z, i) => (i === 0 ? true : z === zs[i - 1] - 1)) && new Set(zs).size === 3,
+    'z 层级仅由列表索引决定（每层恰好差 2，索引越小越靠上）',
+    zs.every((z, i) => (i === 0 ? true : z === zs[i - 1] - DECK.Z_STEP)) && new Set(zs).size === 3,
     zs.join(' > ')
   )
 }
@@ -550,9 +550,9 @@ await page.evaluate((cx) => {
         }
       })
       window.__inv.n++
-      // ① z 恒定：每张卡的 z 必须 === 10000 - 列表索引（与环境无关）
+      // ① z 恒定：每张卡的 z 必须 === 10000 - 2 × 列表索引（与环境无关）
       for (const r of rows) {
-        const expect = 10000 - ['calculator', 'camera', 'phone', 'clock', 'settings'].indexOf(r.id)
+        const expect = 10000 - 2 * ['calculator', 'camera', 'phone', 'clock', 'settings'].indexOf(r.id)
         if (r.z !== expect) window.__inv.zDrift.push(`${r.id} z=${r.z} 期望 ${expect}`)
       }
       // ② 背景层永不重叠：层深 ≥ 0 的卡按索引左边缘必须严格递减（间距 > 1.5px）
@@ -869,9 +869,7 @@ await page.waitForTimeout(500)
   )
 }
 
-/* 需求⑧：上滑移除时卡片跟手上移。
-   旧实现在 onPointerMove 里对 v 模式直接 return，整段手势卡片零纵向位移，
-   只有松手越过 110px 才瞬间飞出。 */
+/* 需求⑧：验证短距离慢滑时卡片跟手，低于删除门槛时回弹。 */
 {
   // 先确认「应用内 + 切换器已打开」（上一条用例结束时切换器是开着的，点一张卡回到应用）
   const b0 = await page.locator('.switcher-card.is-deck[data-depth="0"]').boundingBox()
@@ -880,9 +878,15 @@ await page.waitForTimeout(500)
   const box = await page.locator('.switcher-card.is-deck[data-depth="0"]').boundingBox()
   const cx = box.x + box.width / 2
   const cy = box.y + box.height / 2
+  const logicalTravel = 38
+  const scale = await page.locator('.app-switcher').evaluate((el) => el.getBoundingClientRect().height / el.offsetHeight)
+  const travel = logicalTravel * scale
   await page.mouse.move(cx, cy)
   await page.mouse.down()
-  for (let i = 1; i <= 8; i++) { await page.mouse.move(cx, cy - i * 13, { steps: 1 }); await page.waitForTimeout(16) }
+  for (let i = 1; i <= 8; i++) {
+    await page.mouse.move(cx, cy - i * travel / 8)
+    await page.waitForTimeout(20)
+  }
   const mid = await page.evaluate(() => {
     const c = document.querySelector('.switcher-card.is-deck[data-depth="0"]')
     const body = c.querySelector('.switcher-card-body')
@@ -897,9 +901,9 @@ await page.waitForTimeout(500)
      `opacity = min(opacity, 1 + ddy/320)`，Ricky 本轮明确要求取消。
      改前这里的 op ≈ 0.675；改后恒 1。 */
   check(
-    '需求⑧：上滑 104px 时被拖的卡片【跟手上移】（Δy ≈ 104px）；第十二轮（需求②）起不再随高度变淡',
-    Math.abs(mid.y - (box.y - 104)) <= 3 && mid.op > 0.99,
-    `起点 y=${box.y.toFixed(1)} → 拖动中 y=${mid.y}（期望 ≈ ${(box.y - 104).toFixed(1)}）op=${mid.op.toFixed(2)}（第十二轮起恒 1）`
+    `需求⑧：上滑 ${logicalTravel} 逻辑 px 时卡片跟手上移，且保持不透明`,
+    Math.abs(mid.y - (box.y - travel)) <= 3 && mid.op > 0.99,
+    `起点 y=${box.y.toFixed(1)} → 拖动中 y=${mid.y}（期望 ≈ ${(box.y - travel).toFixed(1)}）op=${mid.op.toFixed(2)}（第十二轮起恒 1）`
   )
   /* 第十二轮（需求②的连带修正）：跟手卡必须在【上滑删卡】期间让位给堆叠卡，
      否则可见的跟手卡冻在槽位、真正跟手上移的堆叠卡卡体又是 opacity 0 ⇒ 整段手势零视觉反馈。
@@ -917,7 +921,7 @@ await page.waitForTimeout(500)
     return c ? { y: +c.getBoundingClientRect().y.toFixed(1), op: +getComputedStyle(c).opacity } : null
   })
   check(
-    '需求⑧：上滑不足阈值（104px < 110px）松手 → 卡片回弹归位且没有删除',
+    `需求⑧：慢滑 ${logicalTravel} 逻辑 px 松手后卡片回弹归位`,
     !!back && Math.abs(back.y - box.y) <= 2 && back.op > 0.99,
     back ? `回到 y=${back.y}（期望 ${box.y.toFixed(1)}）op=${back.op.toFixed(2)}` : '卡片消失了（不该删）'
   )
