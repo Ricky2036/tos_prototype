@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useSystemStore } from '../../../stores/systemStore'
 import { useBackHandler } from '../../../composables/backRegistry'
 import printerPhoto from '../../../assets/img/oneleap-printer-photo.jpg'
+import ChevronRight from '../../ui/ChevronRight.vue'
 
 const system = useSystemStore()
 
@@ -203,7 +204,7 @@ onBeforeUnmount(() => {
     <!-- 顶部导航栏 -->
     <header class="app-header">
       <button class="nav-round-btn" aria-label="返回" @click="handleBack">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
@@ -413,7 +414,7 @@ onBeforeUnmount(() => {
             <b>拾音模式</b>
             <small>{{ currentMode }} · {{ currentModeCopy }}</small>
           </div>
-          <span class="row-chevron">›</span>
+          <ChevronRight class="row-chevron" />
         </button>
 
         <!-- 反向充电控制行 -->

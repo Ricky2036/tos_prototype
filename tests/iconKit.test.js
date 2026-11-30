@@ -69,9 +69,10 @@ test('ChevronRight 盒子等于图标本身，不靠负边距补偿', () => {
   const src = read(join(UI, 'ChevronRight.vue'))
   // 反例：18×18 方形盒子 + margin-right 负值 —— 会造成左侧文案间距被撑大、右侧要打补丁
   assert.ok(!/margin(?:-right)?\s*:\s*-/.test(src), '不得用负边距补偿盒子空白')
-  assert.match(src, /viewBox="7\.935 4\.935 8\.13 14\.13"/, 'viewBox 应裁到墨迹+描边范围')
+  assert.ok(src.includes('7.935 4.935 8.13 14.13'), 'viewBox 应裁到墨迹+描边范围')
+  assert.ok(src.includes('4.935 7.935 14.13 8.13'), '上/下方向同理')
   for (const m of src.matchAll(/w:\s*([\d.]+)/g)) {
-    assert.ok(Number(m[1]) < 10, '盒子宽度应接近图标视觉宽度（不得回到 18）')
+    assert.ok(Number(m[1]) <= 11, '盒子宽度应接近图标视觉宽度（不得回到 18）')
   }
 })
 

@@ -16,6 +16,7 @@ import GlassNavBar from '../../../ui/GlassNavBar.vue'
 import { SETTINGS_TITLES } from '../../../../config/settingsTitles'
 import FloatingBottomPill from '../../../ui/FloatingBottomPill.vue'
 import ActionSheetModal from '../../../ui/ActionSheetModal.vue'
+import ChevronRight from '../../../ui/ChevronRight.vue'
 
 const emit = defineEmits(['back'])
 const home = useHomeStore()
@@ -406,7 +407,7 @@ const menuItems = [
         </nav>
 
         <section class="theme-section">
-          <div class="section-heading"><h2>品牌</h2><span>›</span></div>
+          <div class="section-heading"><h2>品牌</h2><ChevronRight variant="inline" /></div>
           <div class="theme-card-row">
             <button v-for="wallpaper in wallpapers" :key="wallpaper.id" class="market-theme" @click="chooseWallpaper(wallpaper.src)">
               <img :src="wallpaper.src" :alt="wallpaper.title">
