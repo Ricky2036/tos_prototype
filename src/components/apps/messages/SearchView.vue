@@ -4,6 +4,7 @@ import { useI18nStore } from '../../../stores/i18nStore'
 import { msgText, SEARCH_SENDERS } from './msgData'
 import MsgAvatar from './components/MsgAvatar.vue'
 import LIcon from '../../ui/LIcon.vue'
+import SearchIcon from '../../ui/SearchIcon.vue'
 
 /**
  * 搜索页（真机 SearchActivity）
@@ -85,10 +86,7 @@ defineExpose({ focus })
         </svg>
       </button>
       <div class="field">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A8A8C" stroke-width="2" stroke-linecap="round">
-          <circle cx="11" cy="11" r="7.2" />
-          <path d="M16.4 16.4L21 21" />
-        </svg>
+        <SearchIcon variant="field" color="#8A8A8C" />
         <input
           ref="inputEl"
           v-model="query"

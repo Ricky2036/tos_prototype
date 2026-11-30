@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18nStore } from '../../../stores/i18nStore'
 import { CONTACTS, msgText } from './msgData'
 import MsgAvatar from './components/MsgAvatar.vue'
+import SearchIcon from '../../ui/SearchIcon.vue'
 
 /**
  * 联系人选择（真机 SelectGContactPersonActivity）
@@ -110,10 +111,7 @@ function confirm() {
 
     <div class="picker-search">
       <div class="search-pill">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8A8C" stroke-width="2" stroke-linecap="round">
-          <circle cx="11" cy="11" r="7.2" />
-          <path d="M16.4 16.4L21 21" />
-        </svg>
+        <SearchIcon variant="inline" color="#8A8A8C" />
         <input v-model="query" class="search-input" type="text" :placeholder="t('searchContacts')" data-msg-contact-search />
       </div>
     </div>

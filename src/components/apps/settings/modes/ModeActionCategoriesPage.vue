@@ -5,6 +5,7 @@ import { ACTION_CATEGORIES } from './actionsCatalogData.js'
 import ModeActionListPage from './ModeActionListPage.vue'
 import SheetOptionPicker from './SheetOptionPicker.vue'
 import ChevronRight from '../../../ui/ChevronRight.vue'
+import SearchIcon from '../../../ui/SearchIcon.vue'
 
 const emit = defineEmits(['back', 'add-action'])
 
@@ -73,10 +74,7 @@ function handleConfirmSearchOption(val) {
       <GlassNavBar overlay title="添加动作" @back="emit('back')">
         <template #right>
           <button class="nav-round-btn" @click="isSearching = !isSearching">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <SearchIcon variant="field" color="currentColor" />
           </button>
         </template>
       </GlassNavBar>

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useBackHandler } from '../../composables/backRegistry'
 import { useShareStore, SHARE_APPS } from '../../stores/shareStore'
 import ChevronRight from '../ui/ChevronRight.vue'
+import CheckIcon from '../ui/CheckIcon.vue'
 
 const store = useShareStore()
 
@@ -59,9 +60,7 @@ const activeMenuApp = computed(() => {
     <Transition name="share-toast-fade">
       <div v-if="store.toast.visible" class="share-toast">
         <div class="share-toast-icon">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
+          <CheckIcon variant="sm" color="#34C759" />
         </div>
         <span class="share-toast-text">{{ store.toast.message }}</span>
       </div>
@@ -114,20 +113,7 @@ const activeMenuApp = computed(() => {
                   @click="store.selectAppChannel(activeMenuApp.id, ch.label)"
                 >
                   <span class="share-popover-label">{{ ch.label }}</span>
-                  <svg
-                    v-if="store.appChannels[activeMenuApp.id] === ch.label"
-                    class="share-popover-check"
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#007AFF"
-                    stroke-width="2.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
+                  <CheckIcon class="share-popover-check" variant="sm" color="#007AFF" />
                 </button>
               </div>
             </div>
@@ -177,19 +163,7 @@ const activeMenuApp = computed(() => {
                 class="share-select-badge"
                 :class="{ 'is-checked': photo.selected }"
               >
-                <svg
-                  v-if="photo.selected"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#FFFFFF"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+                <CheckIcon variant="sm" color="#FFFFFF" />
               </div>
             </div>
           </div>

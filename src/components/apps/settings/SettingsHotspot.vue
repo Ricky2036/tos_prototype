@@ -6,6 +6,7 @@ import { useSubPageNav } from '../../../composables/useSubPageNav'
 import ListCell from '../../ui/ListCell.vue'
 import ToggleSwitch from '../../ui/ToggleSwitch.vue'
 import SettingsSystemIcon from '../../ui/SettingsSystemIcon.vue'
+import CheckIcon from '../../ui/CheckIcon.vue'
 
 const emit = defineEmits(['back'])
 
@@ -85,9 +86,7 @@ defineExpose({ back })
       <div v-if="activeSubView === 'config'" key="config" class="subpage-view-pane">
         <GlassNavBar overlay title="WLAN热点设置" @back="closeSubView">
         <template #right><button class="nav-round-btn confirm-btn" aria-label="保存" @click="saveHotspotConfig">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <CheckIcon variant="lg" color="#1C1C1E" />
           </button></template>
       </GlassNavBar>
 
@@ -248,9 +247,7 @@ defineExpose({ back })
             @click="selectAutoOff(opt)"
           >
             <span class="option-name">{{ opt }}</span>
-            <svg v-if="network.hotspotAutoOff === opt" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2.5">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <CheckIcon variant="md" color="#007AFF" />
           </div>
         </div>
         <button class="dialog-cancel-btn" @click="showAutoOffModal = false">取消</button>

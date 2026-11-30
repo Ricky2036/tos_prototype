@@ -10,6 +10,7 @@ import { ref, computed } from 'vue'
 import SubPageShell from '../subpage/SubPageShell.vue'
 import ListCell from '../../../ui/ListCell.vue'
 import { useDateTimeStore } from '../../../../stores/dateTimeStore.js'
+import SearchIcon from '../../../ui/SearchIcon.vue'
 
 const emit = defineEmits(['back'])
 const store = useDateTimeStore()
@@ -45,10 +46,7 @@ function selectCity(name) {
     <div class="residence-container">
       <!-- 搜索栏 -->
       <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
+        <SearchIcon class="search-icon" variant="inline" color="currentColor" />
         <input
           v-model="searchQuery"
           type="text"
@@ -106,8 +104,6 @@ function selectCity(name) {
   gap: 8px;
 }
 .search-icon {
-  width: 16px;
-  height: 16px;
   color: #6B7280;
   flex-shrink: 0;
 }

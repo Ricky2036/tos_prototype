@@ -23,6 +23,7 @@ import ListCell from '../../../../ui/ListCell.vue'
 import TimePickerSheet from '../../../../ui/TimePickerSheet.vue'
 import Checkbox from '../../../../ui/Checkbox.vue'
 import { useSystemSettingsStore } from '../../../../../stores/systemSettingsStore.js'
+import CheckIcon from '../../../../ui/CheckIcon.vue'
 
 const emit = defineEmits(['back'])
 const store = useSystemSettingsStore()
@@ -214,9 +215,7 @@ function onMainBack() {
       </button>
       <div class="nav-edit-title">{{ editTitle }}</div>
       <button class="nav-icon-btn nav-confirm-btn" data-test="btn-edit-confirm" @click="saveEdit">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0066FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
+        <CheckIcon variant="lg" color="#0066FF" />
       </button>
     </div>
 

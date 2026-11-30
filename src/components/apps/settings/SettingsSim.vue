@@ -8,6 +8,7 @@ import ToggleSwitch from '../../ui/ToggleSwitch.vue'
 import SettingsSystemIcon from '../../ui/SettingsSystemIcon.vue'
 import TrafficManage from './sim/TrafficManage.vue'
 import SelectorIcon from '../../ui/SelectorIcon.vue'
+import CheckIcon from '../../ui/CheckIcon.vue'
 
 const emit = defineEmits(['back'])
 
@@ -337,9 +338,7 @@ defineExpose({ back })
             @click="selectNetworkType(t)"
           >
             <span class="option-name">{{ t }}</span>
-            <svg v-if="sim1.networkType === t" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2.5">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <CheckIcon variant="md" color="#007AFF" />
           </div>
         </div>
         <button class="sheet-cancel-btn" @click="showNetworkTypeModal = false">取消</button>

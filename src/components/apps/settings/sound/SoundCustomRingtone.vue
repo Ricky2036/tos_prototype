@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import SubPageShell from '../subpage/SubPageShell.vue'
 import ListCell from '../../../ui/ListCell.vue'
 import { useSoundSettingsStore } from '../../../../stores/soundSettingsStore'
+import SearchIcon from '../../../ui/SearchIcon.vue'
 
 /**
  * 自定义铃声（来电铃声 / 通知铃声 → 自定义铃声）
@@ -81,10 +82,7 @@ function pick(name) {
 
     <div class="search-wrap">
       <div class="search-pill">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M16.5 16.5 21 21" />
-        </svg>
+        <SearchIcon variant="inline" color="#8E8E93" />
         <input v-model="keyword" class="search-input" type="text" placeholder="搜索" />
       </div>
     </div>

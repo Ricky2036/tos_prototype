@@ -7,6 +7,7 @@ import { useSubPageNav } from '../../../composables/useSubPageNav'
 import ListCell from '../../ui/ListCell.vue'
 import ToggleSwitch from '../../ui/ToggleSwitch.vue'
 import SettingsSystemIcon from '../../ui/SettingsSystemIcon.vue'
+import CheckIcon from '../../ui/CheckIcon.vue'
 
 const emit = defineEmits(['back', 'open-hotspot', 'open-nfc'])
 
@@ -332,9 +333,7 @@ defineExpose({ back })
             @click="selectUsbMode(mode)"
           >
             <span class="option-name">{{ mode }}</span>
-            <svg v-if="network.usbConnectionMode === mode" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2.5">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <CheckIcon variant="md" color="#007AFF" />
           </div>
         </div>
         <button class="sheet-cancel-btn" @click="showUsbModal = false">取消</button>
@@ -354,9 +353,7 @@ defineExpose({ back })
             @click="tempDnsMode = item.id"
           >
             <span class="option-name">{{ item.label }}</span>
-            <svg v-if="tempDnsMode === item.id" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2.5">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <CheckIcon variant="md" color="#007AFF" />
           </div>
         </div>
         <div v-if="tempDnsMode === 'hostname'" class="dns-input-wrap">

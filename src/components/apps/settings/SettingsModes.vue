@@ -11,6 +11,7 @@ import RoutineDetailView from './modes/RoutineDetailView.vue'
 import AddCustomModeModal from './modes/AddCustomModeModal.vue'
 import HistoryModal from './modes/HistoryModal.vue'
 import PlusIcon from '../../ui/PlusIcon.vue'
+import SearchIcon from '../../ui/SearchIcon.vue'
 
 const emit = defineEmits(['back'])
 
@@ -202,10 +203,7 @@ function handleSearchResultClick(item) {
 
             <!-- 搜索按钮 -->
             <button class="nav-icon-btn" title="搜索" @click="isSearching = true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
+              <SearchIcon variant="field" color="currentColor" />
             </button>
 
             <!-- 更多选项按钮 -->
@@ -237,10 +235,7 @@ function handleSearchResultClick(item) {
       <div v-if="isSearching" class="search-overlay">
         <div class="search-overlay-header">
           <div class="search-input-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <SearchIcon variant="inline" color="#71717A" />
             <input
               v-model="searchQuery"
               type="text"

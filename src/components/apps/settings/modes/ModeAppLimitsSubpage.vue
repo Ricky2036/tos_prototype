@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import GlassNavBar from '../../../ui/GlassNavBar.vue'
+import CheckIcon from '../../../ui/CheckIcon.vue'
 
 const props = defineProps({
   initialApps: {
@@ -78,9 +79,7 @@ function handleDone() {
       <div class="subpage-header-row">
         <div class="select-all-box" @click="toggleSelectAll">
           <div class="custom-checkbox" :class="{ checked: isAllSelected }">
-            <svg v-if="isAllSelected" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <CheckIcon variant="sm" color="#FFFFFF" />
           </div>
           <span class="select-all-label">全部</span>
         </div>
@@ -117,9 +116,7 @@ function handleDone() {
           @click="toggleApp(app.name)"
         >
           <div class="custom-checkbox" :class="{ checked: selectedSet.has(app.name) }">
-            <svg v-if="selectedSet.has(app.name)" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <CheckIcon variant="sm" color="#FFFFFF" />
           </div>
 
           <div class="app-icon-square" :style="{ backgroundColor: app.iconColor }">

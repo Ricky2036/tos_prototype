@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { searchDrawerApps } from '../../../config/drawerApps'
 import { useHomeStore } from '../../../stores/homeStore'
 import AppIcon from '../../ui/AppIcon.vue'
+import SearchIcon from '../../ui/SearchIcon.vue'
 
 const props = defineProps({
   hidden: {
@@ -115,10 +116,7 @@ defineExpose({
           </div>
 
           <div v-else class="empty-search">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="empty-icon">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+            <SearchIcon class="empty-icon" variant="large" color="currentColor" />
             <p>未找到相关应用</p>
           </div>
         </div>
@@ -129,10 +127,7 @@ defineExpose({
     <div class="bottom-capsule-container">
       <div class="search-capsule" @click="activateSearch">
         <!-- 搜索放大镜图标 -->
-        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
+        <SearchIcon class="search-icon" variant="inline" color="currentColor" />
 
         <!-- 输入框 -->
         <input

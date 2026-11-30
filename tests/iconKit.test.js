@@ -16,6 +16,8 @@ const KITS = {
   TrashIcon: ['action', 'circle', 'menu'],
   PlusIcon: ['fab', 'field', 'row'],
   PhoneIcon: ['action', 'row', 'dial', 'hangup'],
+  SearchIcon: ['inline', 'field', 'large'],
+  CheckIcon: ['sm', 'md', 'lg'],
   CloseIcon: []            // 只有一档，连 variant 都不需要
 }
 
@@ -44,8 +46,8 @@ test('档位齐全且每档尺寸唯一', () => {
     for (const v of variants) {
       assert.ok(new RegExp(`\\b${v}:\\s*\\{`).test(src), `${c} 缺 ${v} 档`)
     }
-    // 档位尺寸不可重复（否则就是没分档）
-    const sizes = [...src.matchAll(/size:\s*(\d+)/g)].map(m => m[1])
+    // 档位尺寸不可重复（否则就是没分档）；size 或 w 两种写法都认
+    const sizes = [...src.matchAll(/(?:size|w):\s*([\d.]+)/g)].map(m => m[1])
     if (variants.length > 0) {
       assert.equal(new Set(sizes).size, sizes.length, `${c} 各档尺寸应互不相同`)
     }

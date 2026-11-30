@@ -8,6 +8,7 @@
  *   - 支持：v-model、独立 checked 属性、禁用态置灰。
  */
 import { computed } from 'vue'
+import CheckIcon from '../ui/CheckIcon.vue'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: undefined },
@@ -40,20 +41,7 @@ function onClick() {
     :aria-checked="isChecked"
     @click="onClick"
   >
-    <svg
-      v-if="isChecked"
-      class="check-icon"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#FFFFFF"
-      stroke-width="3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <polyline points="20 6 9 17 4 12"></polyline>
-    </svg>
+    <CheckIcon class="check-icon" variant="md" color="#FFFFFF" />
   </div>
 </template>
 

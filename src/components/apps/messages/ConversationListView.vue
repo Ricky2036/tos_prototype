@@ -9,6 +9,7 @@ import MsgAvatar from './components/MsgAvatar.vue'
 import TrashIcon from '../../ui/TrashIcon.vue'
 import MsgPopupMenu from './components/MsgPopupMenu.vue'
 import PlusIcon from '../../ui/PlusIcon.vue'
+import SearchIcon from '../../ui/SearchIcon.vue'
 
 /**
  * 会话列表（真机 ConversationListActivity）
@@ -211,10 +212,7 @@ function dismissCloud() {
         <template v-if="!selectMode" #accessory>
           <div class="action-pill">
             <button class="pill-btn" type="button" data-msg-search @click="emit('search')">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E1E20" stroke-width="2" stroke-linecap="round">
-                <circle cx="11" cy="11" r="7.2" />
-                <path d="M16.4 16.4L21 21" />
-              </svg>
+              <SearchIcon variant="field" color="#1E1E20" />
             </button>
             <button class="pill-btn" type="button" data-msg-overflow @click="openMenu">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="#1E1E20">

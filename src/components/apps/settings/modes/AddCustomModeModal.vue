@@ -4,6 +4,7 @@ import { useModesAndRoutinesStore } from '../../../../stores/modesAndRoutinesSto
 import { getIconPath, CUSTOM_ICON_GRID } from './modeIcons.js'
 import GlassNavBar from '../../../ui/GlassNavBar.vue'
 import ChevronRight from '../../../ui/ChevronRight.vue'
+import CheckIcon from '../../../ui/CheckIcon.vue'
 
 const emit = defineEmits(['close', 'created', 'show-toast'])
 
@@ -151,9 +152,7 @@ function handleCreateCustom() {
             :aria-label="c.name"
             @click="selectedColor = c.hex"
           >
-            <svg v-if="selectedColor === c.hex" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <CheckIcon variant="md" color="#FFFFFF" />
           </button>
         </div>
       </div>

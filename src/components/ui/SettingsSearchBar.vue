@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import microphoneIcon from '../../assets/icons/settings/microphone.svg'
 import SearchClearButton from './SearchClearButton.vue'
+import SearchIcon from '../ui/SearchIcon.vue'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -32,10 +33,7 @@ defineExpose({ focus, inputRef })
 <template>
   <div class="settings-search-bar" @click="focus">
     <div class="search-left">
-      <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
+      <SearchIcon class="search-icon" variant="field" color="#8E8E93" />
       <input
         ref="inputRef"
         class="search-input"

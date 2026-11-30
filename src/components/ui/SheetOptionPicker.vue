@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import SheetModal from './SheetModal.vue'
+import CheckIcon from '../ui/CheckIcon.vue'
 
 /**
  * 标准单选底部弹层控件 (SheetOptionPicker)
@@ -75,20 +76,7 @@ function pick(value) {
           class="picker-check-wrap picker-radio"
           :class="{ checked: isSelected(opt) }"
         >
-          <svg
-            v-if="isSelected(opt)"
-            class="picker-check-svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#0066FF"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
+          <CheckIcon class="picker-check-svg" variant="lg" color="#0066FF" />
         </span>
       </button>
     </div>

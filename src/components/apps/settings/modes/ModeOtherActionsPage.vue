@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import GlassNavBar from '../../../ui/GlassNavBar.vue'
 import ModeActionCategoriesPage from './ModeActionCategoriesPage.vue'
 import SheetOptionPicker from './SheetOptionPicker.vue'
+import CheckIcon from '../../../ui/CheckIcon.vue'
 
 const props = defineProps({
   initialActions: {
@@ -137,9 +138,7 @@ function handleDone() {
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
-              <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
+              <CheckIcon variant="md" color="#16A34A" />
             </button>
           </div>
         </div>

@@ -18,6 +18,7 @@ import PhoneContactDetailModal from './PhoneContactDetailModal.vue'
 import PhoneAddContactModal from './PhoneAddContactModal.vue'
 import PhoneMergeModal from './PhoneMergeModal.vue'
 import PhoneSettings from './settings/PhoneSettings.vue'
+import SearchIcon from '../../ui/SearchIcon.vue'
 
 const props = defineProps({ app: Object })
 const phoneStore = usePhoneStore()
@@ -346,10 +347,7 @@ function handleAppWheel(e) {
                 title="搜索"
                 @click="phoneStore.isSearchActive = true"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <circle cx="11" cy="11" r="7.5" stroke="#1C1C1E" stroke-width="2" />
-                  <line x1="21" y1="21" x2="16.5" y2="16.5" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round" />
-                </svg>
+                <SearchIcon variant="field" color="#1C1C1E" />
               </button>
 
               <button
