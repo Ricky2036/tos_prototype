@@ -341,11 +341,11 @@ function handleQuickCall(e, recent) {
         <div class="swipe-actions-bg" :class="{ 'is-active': (swipeOffsets[r.id] || 0) < -2 }">
           <div class="swipe-actions-inner" :style="getActionsStyle(r.id)">
             <button class="swipe-btn btn-call" title="呼叫" @click.stop="handleQuickCall($event, r)">
-              <PhoneIcon :size="18" color="#FFFFFF" />
+              <PhoneIcon variant="action" color="#FFFFFF" />
               <span class="swipe-label">呼叫</span>
             </button>
             <button class="swipe-btn btn-delete" title="删除" @click.stop="handleDeleteRecent($event, r.id)">
-              <TrashIcon :size="18" color="#FFFFFF" :stroke-width="2.2" />
+              <TrashIcon variant="action" color="#FFFFFF" />
               <span class="swipe-label">删除</span>
             </button>
           </div>

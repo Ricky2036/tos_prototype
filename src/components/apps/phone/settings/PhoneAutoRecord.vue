@@ -180,7 +180,7 @@ defineExpose({
             >
               <div class="row-label">{{ num }}</div>
               <button class="delete-btn" title="移除" @click="phoneStore.removeDesignatedNumber(num)">
-                <TrashIcon :size="18" color="#FF3B30" :stroke-width="2" />
+                <TrashIcon variant="action" color="#FF3B30" />
               </button>
             </div>
           </div>

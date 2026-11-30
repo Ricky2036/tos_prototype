@@ -304,7 +304,7 @@ function detailFields(msg) {
     <div v-else class="compose-bar">
       <div class="compose-pill" :class="{ focused: draft.length > 0 }">
         <button class="attach-btn" type="button" data-msg-attach>
-          <PlusIcon :size="24" color="#1E1E20" :stroke-width="1.7" />
+          <PlusIcon variant="field" color="#1E1E20" />
         </button>
         <input
           class="compose-input"

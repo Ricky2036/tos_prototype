@@ -231,7 +231,7 @@ function handleAddCallContact(c) {
           title="挂断"
           @click="phoneStore.endCall"
         >
-          <PhoneIcon :size="34" color="#FFFFFF" style="transform: rotate(135deg);" />
+          <PhoneIcon variant="hangup" color="#FFFFFF" style="transform: rotate(135deg);" />
         </button>
       </div>
 

@@ -113,7 +113,7 @@ function handleAddModeClick() {
       <!-- 添加模式按钮卡片 -->
       <div class="mode-card add-mode-card" @click="handleAddModeClick">
         <div class="mode-icon-badge add-mode-icon">
-          <PlusIcon :size="22" color="currentColor" :stroke-width="2.2" />
+          <PlusIcon variant="row" color="currentColor" />
         </div>
         <div class="mode-info">
           <div class="mode-title add-mode-title">添加模式</div>

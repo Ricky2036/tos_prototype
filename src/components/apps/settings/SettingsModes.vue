@@ -197,7 +197,7 @@ function handleSearchResultClick(item) {
               title="添加日常程序"
               @click="createNewRoutine"
             >
-              <PlusIcon :size="21" color="currentColor" :stroke-width="2.2" />
+              <PlusIcon variant="row" color="currentColor" />
             </button>
 
             <!-- 搜索按钮 -->

@@ -123,10 +123,10 @@ function handleDeleteContact(e, contact) {
           <!-- 侧滑操作底板 -->
           <div class="contact-swipe-actions">
             <button class="swipe-btn btn-call" title="呼叫" @click="handleQuickCall($event, c)">
-              <PhoneIcon :size="18" color="#FFFFFF" />
+              <PhoneIcon variant="action" color="#FFFFFF" />
             </button>
             <button class="swipe-btn btn-del" title="删除" @click="handleDeleteContact($event, c)">
-              <TrashIcon :size="18" color="#FFFFFF" :stroke-width="2.2" />
+              <TrashIcon variant="action" color="#FFFFFF" />
             </button>
           </div>
 
@@ -140,7 +140,7 @@ function handleDeleteContact(e, contact) {
               <div v-if="c.number" class="contact-number">{{ c.number }}</div>
             </div>
             <button class="quick-dial-btn" title="拨打" @click.stop="phoneStore.startCall(c)">
-              <PhoneIcon :size="18" color="#00C853" />
+              <PhoneIcon variant="action" color="#00C853" />
             </button>
           </div>
         </div>

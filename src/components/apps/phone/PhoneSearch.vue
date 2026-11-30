@@ -94,7 +94,7 @@ function highlightMatch(text, query) {
               <div class="contact-number-line" v-html="highlightMatch(c.number, phoneStore.searchQuery)"></div>
             </div>
             <div class="call-action-btn" title="呼叫" @click.stop="handleSelect(c)">
-              <PhoneIcon :size="20" color="#00C853" />
+              <PhoneIcon variant="row" color="#00C853" />
             </div>
           </div>
         </div>

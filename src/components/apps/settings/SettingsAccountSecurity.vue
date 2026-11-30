@@ -294,7 +294,7 @@ onBeforeUnmount(() => {
           <!-- 弹窗顶栏 -->
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">找回密码</div>
             <div class="sheet-placeholder"></div>
@@ -497,7 +497,7 @@ onBeforeUnmount(() => {
         <div class="security-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">修改密码</div>
             <div class="sheet-placeholder"></div>
@@ -551,7 +551,7 @@ onBeforeUnmount(() => {
         <div class="security-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">电话号码</div>
             <div class="sheet-placeholder"></div>
@@ -576,7 +576,7 @@ onBeforeUnmount(() => {
         <div class="security-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">电子邮箱</div>
             <div class="sheet-placeholder"></div>
@@ -601,7 +601,7 @@ onBeforeUnmount(() => {
         <div class="security-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">紧急联系人</div>
             <div class="sheet-placeholder"></div>
@@ -625,7 +625,7 @@ onBeforeUnmount(() => {
         <div class="security-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">绑定三方</div>
             <div class="sheet-placeholder"></div>
@@ -650,7 +650,7 @@ onBeforeUnmount(() => {
         <div class="security-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">账号日志</div>
             <div class="sheet-placeholder"></div>
@@ -676,7 +676,7 @@ onBeforeUnmount(() => {
         <div class="security-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">账号注销须知</div>
             <div class="sheet-placeholder"></div>

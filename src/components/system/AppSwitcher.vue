@@ -2766,7 +2766,7 @@ onBeforeUnmount(() => {
         @click.stop="clearAll"
       >
         <!-- 与通知中心同一份 trash-2 图标（桶身 + 桶盖 + 两根竖线），勿改成单路径版 -->
-        <TrashIcon :size="22" :stroke-width="1.8" />
+        <TrashIcon variant="circle" />
       </GlassCircleButton>
     </div>
   </div>

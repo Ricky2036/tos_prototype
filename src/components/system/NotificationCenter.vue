@@ -742,7 +742,7 @@ watch(expandedId, async () => {
                 @click.stop="onRequestDeleteActivity(act)"
                 :title="i18n.t('delete')"
               >
-                <TrashIcon :size="20" :stroke-width="1.8" />
+                <TrashIcon variant="circle" />
               </button>
             </div>
 
@@ -921,7 +921,7 @@ watch(expandedId, async () => {
               @click.stop="onRequestDeleteActivity(mediaActivity)"
               :title="i18n.t('delete')"
             >
-              <TrashIcon :size="20" :stroke-width="1.8" />
+              <TrashIcon variant="circle" />
             </button>
           </div>
           <MusicPlayerCard
@@ -965,7 +965,7 @@ watch(expandedId, async () => {
                 @click.stop="onDeleteCard(n.id)"
                 :title="i18n.t('delete')"
               >
-                <TrashIcon :size="20" :stroke-width="1.8" />
+                <TrashIcon variant="circle" />
               </button>
             </div>
 
@@ -1007,7 +1007,7 @@ watch(expandedId, async () => {
         :label="i18n.t('clearAllNotifs')"
         @click.stop="handleClearAll"
       >
-        <TrashIcon :size="22" :stroke-width="1.8" />
+        <TrashIcon variant="circle" />
       </GlassCircleButton>
     </div>
 

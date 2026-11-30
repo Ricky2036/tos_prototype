@@ -1734,7 +1734,7 @@ function notifStyle(i) {
                 @click.stop="onRequestDeleteActivity(act)"
                 :title="i18n.t('delete')"
               >
-                <TrashIcon :size="20" :stroke-width="1.8" />
+                <TrashIcon variant="circle" />
               </button>
             </div>
 
@@ -1948,7 +1948,7 @@ function notifStyle(i) {
               @click.stop="onRequestDeleteActivity(item.activity)"
               :title="i18n.t('delete')"
             >
-              <TrashIcon :size="20" :stroke-width="1.8" />
+              <TrashIcon variant="circle" />
             </button>
             <button
               v-else
@@ -1957,7 +1957,7 @@ function notifStyle(i) {
               @click.stop="onDeleteCard(item)"
               :title="i18n.t('delete')"
             >
-              <TrashIcon :size="20" :stroke-width="1.8" />
+              <TrashIcon variant="circle" />
             </button>
           </div>
 

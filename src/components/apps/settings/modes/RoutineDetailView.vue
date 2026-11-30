@@ -166,7 +166,7 @@ function handleShare() {
             @click="showConditionPicker = true"
           >
             <div class="add-trigger-icon">
-              <PlusIcon :size="18" color="currentColor" :stroke-width="2.4" />
+              <PlusIcon variant="row" color="currentColor" />
             </div>
             <span class="add-trigger-text">添加此日常程序的触发条件</span>
           </div>
@@ -200,7 +200,7 @@ function handleShare() {
             @click="showActionPicker = true"
           >
             <div class="add-trigger-icon add-action-icon">
-              <PlusIcon :size="18" color="currentColor" :stroke-width="2.4" />
+              <PlusIcon variant="row" color="currentColor" />
             </div>
             <span class="add-trigger-text">添加此日常程序的操作</span>
           </div>

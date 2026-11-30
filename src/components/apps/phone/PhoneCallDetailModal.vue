@@ -151,7 +151,7 @@ const isBlacklisted = computed(() => {
       <div class="quick-actions-bar">
         <button class="quick-action-col" @click="handleCall">
           <div class="action-circle-icon bg-call">
-            <PhoneIcon :size="20" color="#FFFFFF" />
+            <PhoneIcon variant="row" color="#FFFFFF" />
           </div>
           <span class="action-label">呼叫</span>
         </button>
@@ -231,7 +231,7 @@ const isBlacklisted = computed(() => {
 
         <div class="menu-action-row no-sep" @click="handleDeleteRecord">
           <span class="menu-text text-danger">删除此条通话记录</span>
-          <TrashIcon :size="16" color="#FF3B30" :stroke-width="2" />
+          <TrashIcon variant="menu" color="#FF3B30" />
         </div>
       </div>
     </div>
