@@ -65,6 +65,21 @@ test('调用点不得给图标传像素尺寸', () => {
   }
 })
 
+test('ChevronRight 盒子等于图标本身，不靠负边距补偿', () => {
+  const src = read(join(UI, 'ChevronRight.vue'))
+  // 反例：18×18 方形盒子 + margin-right 负值 —— 会造成左侧文案间距被撑大、右侧要打补丁
+  assert.ok(!/margin(?:-right)?\s*:\s*-/.test(src), '不得用负边距补偿盒子空白')
+  assert.match(src, /viewBox="7\.935 4\.935 8\.13 14\.13"/, 'viewBox 应裁到墨迹+描边范围')
+  for (const m of src.matchAll(/w:\s*([\d.]+)/g)) {
+    assert.ok(Number(m[1]) < 10, '盒子宽度应接近图标视觉宽度（不得回到 18）')
+  }
+})
+
+test('选择器图标与 ChevronRight 同规矩', () => {
+  const src = read(join(UI, 'SelectorIcon.vue'))
+  assert.match(src, /viewBox="2\.2 1\.2 7\.6 11\.6"/, 'viewBox 裁到墨迹+描边')
+})
+
 test('滑动删除与多选删除栏同一档（同为 action）', () => {
   const src = read('src/components/apps/messages/ConversationListView.vue')
   const hits = [...src.matchAll(/<TrashIcon\s+variant="([^"]+)"/g)].map(m => m[1])
