@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import GlassNavBar from '../../../ui/GlassNavBar.vue'
 import ListCell from '../../../ui/ListCell.vue'
 import { useSafetyStore } from '../../../../stores/safetyStore'
+import ChevronRight from '../../../ui/ChevronRight.vue'
 
 const emit = defineEmits(['back'])
 const safety = useSafetyStore()
@@ -43,9 +44,7 @@ function handleOpenPersonalSafety() {
             <div class="personal-safety-sub">快速查看安全检查与紧急共享状态</div>
           </div>
           <div class="personal-safety-arrow">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
+            <ChevronRight color="#8E8E93" />
           </div>
         </div>
       </div>

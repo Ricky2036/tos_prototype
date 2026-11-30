@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18nStore } from '../../../../stores/i18nStore'
 import { msgText } from '../msgData'
 import MsgTopBar from '../components/MsgTopBar.vue'
+import ChevronRight from '../../../ui/ChevronRight.vue'
 
 /** 更多设置（真机 MoreSettingActivity）：三行两个卡片 */
 const i18n = useI18nStore()
@@ -17,17 +18,17 @@ const emit = defineEmits(['back', 'open'])
       <div class="card">
         <div class="row first" data-msg-setting="smsc" @click="emit('external', 'smsc')">
           <span class="title">{{ t('moreSmsc') }}</span>
-          <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M1.4 1.6L7.4 8l-6 6.4" stroke="#C3C3C5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <ChevronRight color="#C3C3C5" />
         </div>
         <div class="row" data-msg-setting="simSms" @click="emit('open', 'simSms')">
           <span class="title">{{ t('moreSimSms') }}</span>
-          <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M1.4 1.6L7.4 8l-6 6.4" stroke="#C3C3C5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <ChevronRight color="#C3C3C5" />
         </div>
       </div>
       <div class="card">
         <div class="row first" data-msg-setting="cellBroadcast" @click="emit('external', 'cellBroadcast')">
           <span class="title">{{ t('moreCellBroadcast') }}</span>
-          <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M1.4 1.6L7.4 8l-6 6.4" stroke="#C3C3C5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <ChevronRight color="#C3C3C5" />
         </div>
       </div>
     </div>

@@ -272,7 +272,8 @@ function dismissCloud() {
           <div class="row-actions">
             <button class="row-action pin" type="button" :data-msg-pin="card.id" @click.stop="pinRow(card)">
               <!-- 真机：向上箭头 + 顶部一条横线（arrow-up-to-line） -->
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5A5A5C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <!-- 与 TrashIcon action 档同尺寸（18 / 2.2），保证红白两个按钮里的图标一样大 -->
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5A5C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6.6 5.2h10.8" />
                 <path d="M12 20.2V9.4" />
                 <path d="M7.6 13.6L12 9.2l4.4 4.4" />
@@ -280,7 +281,7 @@ function dismissCloud() {
             </button>
             <button class="row-action del" type="button" :data-msg-delete-row="card.id" @click.stop="deleteRow(card)">
               <!-- 与通知中心底部「清空全部」圆钮同一份垃圾桶 -->
-              <TrashIcon :size="21" color="#FFFFFF" />
+              <TrashIcon variant="action" color="#FFFFFF" />
             </button>
           </div>
           <div
@@ -313,9 +314,7 @@ function dismissCloud() {
               </div>
               <div v-if="card.snippet" class="row-snippet">{{ card.snippet }}</div>
             </div>
-            <svg v-if="card.kind === 'enterprise' && !selectMode" class="row-chevron" width="9" height="16" viewBox="0 0 9 16" fill="none">
-              <path d="M1.4 1.6L7.4 8l-6 6.4" stroke="#C3C3C5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <ChevronRight v-if="card.kind === 'enterprise' && !selectMode" class="row-chevron" color="#C3C3C5" />
             <span v-if="selectMode" class="check" :class="{ on: selected.has(card.id) }">
               <svg v-if="selected.has(card.id)" width="12" height="12" viewBox="0 0 24 24" fill="none">
                 <path d="M5.5 12.4l4.2 4.2 8.8-9.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -329,13 +328,13 @@ function dismissCloud() {
 
     <!-- 新建会话 -->
     <button v-if="!selectMode" class="fab" type="button" data-msg-fab @click="emit('compose')">
-      <PlusIcon :size="26" color="#1E1E20" :stroke-width="2" />
+      <PlusIcon variant="fab" color="#1E1E20" />
     </button>
 
     <!-- 多选删除栏 -->
     <div v-if="selectMode" class="select-bar">
       <button class="select-del" type="button" data-msg-delete-selected @click="deleteSelected">
-        <TrashIcon :size="22" color="#1E1E20" />
+        <TrashIcon variant="action" color="#1E1E20" />
         <span>{{ t('delete') }}</span>
       </button>
     </div>

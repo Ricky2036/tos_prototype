@@ -5,6 +5,7 @@ import { useNetworkStore } from '../../../stores/networkStore'
 import { useSubPageNav } from '../../../composables/useSubPageNav'
 import ListCell from '../../ui/ListCell.vue'
 import ToggleSwitch from '../../ui/ToggleSwitch.vue'
+import ChevronRight from '../../ui/ChevronRight.vue'
 
 const emit = defineEmits(['back'])
 
@@ -345,9 +346,7 @@ defineExpose({ back })
                 </div>
               </div>
               <div class="cell-arrow">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"/>
-                </svg>
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
           </div>
@@ -390,9 +389,7 @@ defineExpose({ back })
                 </div>
               </div>
               <div class="cell-arrow">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"/>
-                </svg>
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
 
@@ -406,9 +403,7 @@ defineExpose({ back })
               </div>
               <div class="add-title">添加网络</div>
               <div class="cell-arrow">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"/>
-                </svg>
+                <ChevronRight color="#C7C7CC" />
               </div>
             </div>
           </div>

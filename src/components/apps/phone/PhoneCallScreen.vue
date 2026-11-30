@@ -2,6 +2,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { usePhoneStore } from '../../../stores/phoneStore'
 import PhoneIcon from '../../ui/PhoneIcon.vue'
+import ChevronRight from '../../ui/ChevronRight.vue'
 
 const phoneStore = usePhoneStore()
 
@@ -202,7 +203,7 @@ function handleAddCallContact(c) {
           title="更多"
           @click="showMoreSheet = true"
         >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none">
             <polyline points="6 9 12 15 18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
@@ -231,7 +232,7 @@ function handleAddCallContact(c) {
           title="挂断"
           @click="phoneStore.endCall"
         >
-          <PhoneIcon :size="34" color="#FFFFFF" style="transform: rotate(135deg);" />
+          <PhoneIcon variant="hangup" color="#FFFFFF" style="transform: rotate(135deg);" />
         </button>
       </div>
 

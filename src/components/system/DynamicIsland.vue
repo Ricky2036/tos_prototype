@@ -757,7 +757,7 @@ function handleClosePrayer(e) {
           @click.stop="onRequestDeleteActivity(primaryActiveItem)"
           :title="i18n.t('delete')"
         >
-          <TrashIcon :size="20" :stroke-width="1.8" />
+          <TrashIcon variant="circle" />
         </button>
       </div>
 
@@ -1040,7 +1040,7 @@ function handleClosePrayer(e) {
             @click.stop="onRequestDeleteActivity(item)"
             :title="i18n.t('delete')"
           >
-            <TrashIcon :size="20" :stroke-width="1.8" />
+            <TrashIcon variant="circle" />
           </button>
         </div>
 

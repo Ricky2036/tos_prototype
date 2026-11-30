@@ -258,7 +258,7 @@ onBeforeUnmount(() => {
         <div class="login-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">{{ isZh ? '验证码登录' : 'Verification Code Login' }}</div>
             <div class="sheet-placeholder"></div>
@@ -320,7 +320,7 @@ onBeforeUnmount(() => {
         <div class="login-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">{{ isZh ? '账号密码登录' : 'Password Login' }}</div>
             <div class="sheet-placeholder"></div>
@@ -370,7 +370,7 @@ onBeforeUnmount(() => {
         <div class="login-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">{{ isZh ? '注册 Infinix ID' : 'Register Infinix ID' }}</div>
             <div class="sheet-placeholder"></div>
@@ -396,7 +396,7 @@ onBeforeUnmount(() => {
         <div class="login-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">{{ isZh ? '扫码登录' : 'QR Scan Login' }}</div>
             <div class="sheet-placeholder"></div>
@@ -432,7 +432,7 @@ onBeforeUnmount(() => {
         <div class="login-bottom-sheet">
           <div class="sheet-header">
             <button class="sheet-close-btn" @click="activeModal = null">
-              <CloseIcon :size="20" color="#1C1C1E" :stroke-width="2.2" />
+              <CloseIcon color="#1C1C1E" />
             </button>
             <div class="sheet-title">{{ isZh ? '帮助与支持' : 'Help & Support' }}</div>
             <div class="sheet-placeholder"></div>

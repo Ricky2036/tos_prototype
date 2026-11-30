@@ -7,6 +7,7 @@ import ListCell from '../../ui/ListCell.vue'
 import ToggleSwitch from '../../ui/ToggleSwitch.vue'
 import SettingsSystemIcon from '../../ui/SettingsSystemIcon.vue'
 import TrafficManage from './sim/TrafficManage.vue'
+import SelectorIcon from '../../ui/SelectorIcon.vue'
 
 const emit = defineEmits(['back'])
 
@@ -225,9 +226,7 @@ defineExpose({ back })
             <template #right>
               <div class="selector-value-wrap">
                 <span class="selector-value-text">{{ network.defaultDataCard }}</span>
-                <svg width="12" height="14" viewBox="0 0 12 14" fill="none">
-                  <path d="M3 5l3-3 3 3M3 9l3 3 3-3" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+                <SelectorIcon />
               </div>
             </template>
           </ListCell>
@@ -240,9 +239,7 @@ defineExpose({ back })
             <template #right>
               <div class="selector-value-wrap">
                 <span class="selector-value-text">{{ network.defaultCallCard }}</span>
-                <svg width="12" height="14" viewBox="0 0 12 14" fill="none">
-                  <path d="M3 5l3-3 3 3M3 9l3 3 3-3" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+                <SelectorIcon />
               </div>
             </template>
           </ListCell>

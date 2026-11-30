@@ -6,6 +6,7 @@ import { SETTINGS_GROUPS, msgText } from './msgData'
 import MsgTopBar from './components/MsgTopBar.vue'
 import MsgSwitch from './components/MsgSwitch.vue'
 import SheetOptionPicker from '../../ui/SheetOptionPicker.vue'
+import ChevronRight from '../../ui/ChevronRight.vue'
 
 /**
  * 短信设置（真机 ApplicationSettingsActivity）
@@ -89,9 +90,7 @@ const dbValue = computed(() => {
                 :aria-label="row.title"
                 @update:model-value="store.setSetting(row.id, $event)"
               />
-              <svg v-else width="9" height="16" viewBox="0 0 9 16" fill="none" class="chev">
-                <path d="M1.4 1.6L7.4 8l-6 6.4" stroke="#C3C3C5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <ChevronRight v-else class="chev" color="#C3C3C5" />
             </div>
           </div>
         </div>

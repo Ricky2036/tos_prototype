@@ -4,6 +4,7 @@ import { useI18nStore } from '../../../../stores/i18nStore'
 import { msgText } from '../msgData'
 import MsgTopBar from '../components/MsgTopBar.vue'
 import MsgSimIcon from '../components/MsgSimIcon.vue'
+import ChevronRight from '../../../ui/ChevronRight.vue'
 
 /** SIM 卡短信（真机 SimCardSmsActivity）：一张卡片 + SIM 图标 */
 const i18n = useI18nStore()
@@ -22,7 +23,7 @@ const emit = defineEmits(['back'])
             <div class="title">{{ t('simSmsSub') }}</div>
             <div class="value">+8613200007890</div>
           </div>
-          <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M1.4 1.6L7.4 8l-6 6.4" stroke="#C3C3C5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <ChevronRight color="#C3C3C5" />
         </div>
       </div>
     </div>

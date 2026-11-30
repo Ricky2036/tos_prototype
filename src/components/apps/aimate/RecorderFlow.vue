@@ -33,6 +33,7 @@ import {
 import LIcon from '../../ui/LIcon.vue'
 import AppNavBar from '../../ui/AppNavBar.vue'
 import ListCell from '../../ui/ListCell.vue'
+import ChevronRight from '../../ui/ChevronRight.vue'
 
 const emit = defineEmits(['close'])
 const i18n = useI18nStore()
@@ -339,7 +340,7 @@ function signalText(excellent) {
               <small>{{ t('device.manageRecordsSub') }}</small>
             </span>
             <em class="rf-manage-meta" data-rec-records-count>{{ t('device.manageRecordsCount').replace('{n}', store.recordingCount) }}</em>
-            <span class="rf-chevron">›</span>
+            <ChevronRight class="rf-chevron" />
           </button>
           <button class="rf-manage-row" data-rec-open-sync @click="store.openSync()">
             <span class="rf-ficon"><LIcon name="wifi" :size="17" /></span>
@@ -348,7 +349,7 @@ function signalText(excellent) {
               <small>{{ store.syncSummaryText }}</small>
             </span>
             <em class="rf-sync-summary" :class="{ on: store.syncConfigured }" data-rec-sync-summary>{{ store.syncSummaryBadge }}</em>
-            <span class="rf-chevron">›</span>
+            <ChevronRight class="rf-chevron" />
           </button>
         </div>
         <button class="rf-entry" data-rec-noise @click="store.toastNoiseCancel()">
@@ -357,7 +358,7 @@ function signalText(excellent) {
             <b>{{ t('device.noiseCancel') }}</b>
             <small>{{ t('device.noiseCancelValue') }}</small>
           </span>
-          <span class="rf-chevron">›</span>
+          <ChevronRight class="rf-chevron" />
         </button>
         <button class="rf-entry" data-rec-params @click="store.toastAudioParams()">
           <span class="rf-ficon"><LIcon name="audioLines" :size="16" /></span>
@@ -365,7 +366,7 @@ function signalText(excellent) {
             <b>{{ t('device.audioParams') }}</b>
             <small>{{ t('device.audioParamsValue') }}</small>
           </span>
-          <span class="rf-chevron">›</span>
+          <ChevronRight class="rf-chevron" />
         </button>
         <!-- 归档 `data-toast="设备名称：我的录音充电宝"`（设备名走 app 级词条，单一事实源） -->
         <button class="rf-entry" data-rec-name @click="store.toastDeviceName(am('deviceTitle.recorder'))">
@@ -374,7 +375,7 @@ function signalText(excellent) {
             <b>{{ t('device.name') }}</b>
             <small>{{ am('deviceTitle.recorder') }}</small>
           </span>
-          <span class="rf-chevron">›</span>
+          <ChevronRight class="rf-chevron" />
         </button>
       </section>
 
@@ -803,7 +804,7 @@ function signalText(excellent) {
             >
               <span><LIcon name="wifi" :size="13" /></span>
               <b>{{ n.ssid }}</b>
-              <small>{{ signalText(n.excellent) }}&#12288;›</small>
+              <small>{{ signalText(n.excellent) }}&#12288;<ChevronRight variant="inline" /></small>
             </button>
           </div>
 

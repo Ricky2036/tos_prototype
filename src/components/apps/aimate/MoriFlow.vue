@@ -49,6 +49,7 @@ import {
   MORI_WAVE_BARS
 } from '../../../stores/moriFlowStore'
 import LIcon from '../../ui/LIcon.vue'
+import ChevronRight from '../../ui/ChevronRight.vue'
 
 const emit = defineEmits(['close'])
 const i18n = useI18nStore()
@@ -436,7 +437,7 @@ function toneBg(it) {
                   @click="store.goto('media')"
                 >
                   <span class="mf-row-label"><LIcon :name="row.icon" :size="15" />{{ t(row.labelKey) }}</span>
-                  <span class="mf-val">{{ t(row.tailKey) }} ›</span>
+                  <span class="mf-val">{{ t(row.tailKey) }} <ChevronRight variant="inline" /></span>
                 </button>
               </div>
             </div>
@@ -464,7 +465,7 @@ function toneBg(it) {
                     >
                       <span class="mf-knob" />
                     </button>
-                    <span v-else class="mf-val">{{ t(row.valKey) }} ›</span>
+                    <span v-else class="mf-val">{{ t(row.valKey) }} <ChevronRight variant="inline" /></span>
                   </div>
                 </template>
               </div>

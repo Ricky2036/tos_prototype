@@ -1,16 +1,19 @@
 <template>
   <!--
-    全仓统一的删除图标（描边垃圾桶：盖子 + 桶身 + 提手 + 桶内两条竖线）。
-    与通知中心清空按钮 / 最近任务清空按钮同一份 path。
-    ⚠️ 历史上有 6 处电话页内联了一个少两条竖线的残次版本，已全部收敛到这里。
+    删除图标（描边垃圾桶：盖子 + 桶身 + 提手 + 桶内两条竖线）—— 全仓唯一来源。
+
+    尺寸按语义分三档，调用方只选档、不传像素（开放 size 就一定有人传歪）：
+      action  18 / 2.2  滑动露出的删除按钮、多选删除栏（红底白图标或浅底黑图标）
+      circle  20 / 1.8  磨砂圆钮（通知中心清空、锁屏、灵动岛、最近任务）
+      menu    16 / 2    详情页菜单行（红字 + 小图标）
   -->
   <svg
-    :width="size"
-    :height="size"
+    :width="dims.size"
+    :height="dims.size"
     viewBox="0 0 24 24"
     fill="none"
     :stroke="color"
-    :stroke-width="strokeWidth"
+    :stroke-width="dims.sw"
     stroke-linecap="round"
     stroke-linejoin="round"
   >
@@ -23,9 +26,19 @@
 </template>
 
 <script setup>
-defineProps({
-  size: { type: [Number, String], default: 18 },
-  color: { type: String, default: 'currentColor' },
-  strokeWidth: { type: [Number, String], default: 1.8 }
+import { computed } from 'vue'
+
+const props = defineProps({
+  /** action = 滑动/多选按钮 · circle = 圆钮 · menu = 详情菜单行 */
+  variant: { type: String, default: 'action' },
+  color: { type: String, default: 'currentColor' }
 })
+
+const STANDARD = {
+  action: { size: 18, sw: 2.2 },
+  circle: { size: 20, sw: 1.8 },
+  menu: { size: 16, sw: 2 }
+}
+
+const dims = computed(() => STANDARD[props.variant] || STANDARD.action)
 </script>

@@ -21,6 +21,7 @@ import {
   RANKING_24H, RANKING_24H_MORE, RANKING_7D, OTHER_APPS_24H, OTHER_APPS_7D,
   LAST_FULL_CHARGE, ACTIVITY
 } from './battery/batteryData'
+import ChevronRight from '../../ui/ChevronRight.vue'
 
 /**
  * 设置 → 电池与省电（首页）
@@ -297,9 +298,7 @@ defineExpose({ back })
 
           <button v-if="store.timeRange !== '7d'" class="more-btn" type="button" @click="rankingExpanded = !rankingExpanded">
             <span>{{ rankingExpanded ? '收起' : '查看更多' }}</span>
-            <svg class="more-chevron" :class="{ up: rankingExpanded }" width="12" height="8" viewBox="0 0 12 8" fill="none">
-              <path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <ChevronRight class="more-chevron" :class="{ up: rankingExpanded }" direction="down" color="currentColor" />
           </button>
         </div>
 

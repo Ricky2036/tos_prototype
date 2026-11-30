@@ -216,7 +216,7 @@ const formattedNumber = computed(() => {
 
       <!-- 绿色大圆拨号按键 -->
       <button class="main-call-btn" title="拨打" @click="handleCall">
-        <PhoneIcon :size="30" color="#FFFFFF" />
+        <PhoneIcon variant="dial" color="#FFFFFF" />
       </button>
 
       <!-- 右侧：平衡占位（保持中间绿色拨号键严格居中） -->

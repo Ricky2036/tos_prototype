@@ -16,6 +16,7 @@ import GlassNavBar from '../../../ui/GlassNavBar.vue'
 import { SETTINGS_TITLES } from '../../../../config/settingsTitles'
 import FloatingBottomPill from '../../../ui/FloatingBottomPill.vue'
 import ActionSheetModal from '../../../ui/ActionSheetModal.vue'
+import ChevronRight from '../../../ui/ChevronRight.vue'
 
 const emit = defineEmits(['back'])
 const home = useHomeStore()
@@ -383,7 +384,7 @@ const menuItems = [
               </svg>
             </span>
             <span class="menu-label">{{ item.label }}</span>
-            <svg class="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+            <ChevronRight class="chevron" />
           </button>
         </section>
       </main>
@@ -406,7 +407,7 @@ const menuItems = [
         </nav>
 
         <section class="theme-section">
-          <div class="section-heading"><h2>品牌</h2><span>›</span></div>
+          <div class="section-heading"><h2>品牌</h2><ChevronRight variant="inline" /></div>
           <div class="theme-card-row">
             <button v-for="wallpaper in wallpapers" :key="wallpaper.id" class="market-theme" @click="chooseWallpaper(wallpaper.src)">
               <img :src="wallpaper.src" :alt="wallpaper.title">
@@ -417,7 +418,7 @@ const menuItems = [
         </section>
 
         <section class="theme-section depth-section">
-          <div class="section-heading"><h2>景深推荐</h2><span>›</span></div>
+          <div class="section-heading"><h2>景深推荐</h2><ChevronRight variant="inline" /></div>
           <div class="depth-row">
             <button
               v-for="item in depthWallpapers"
@@ -618,7 +619,7 @@ const menuItems = [
 .icon-desktop .filled-desktop-glyph { width:20px; height:20px; stroke:none; }
 .font-glyph { font:400 19px/1 Georgia,serif; transform:translateY(-.5px); }
 .menu-label { flex: 1; font: 500 16px/1.3 var(--font-stack); }
-.chevron { width: 20px; height: 20px; fill: none; stroke: #8e8e93; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chevron { flex: none; color: #8e8e93; }
 
 /* 主题市场页 */
 .theme-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 24px 15px 24px; }
