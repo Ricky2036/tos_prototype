@@ -262,14 +262,16 @@ export const useControlStore = defineStore('control', {
     vpn: false,
     oneHanded: false,
     oneHandedPosition: 'right',
-    oneHandedScale: 0.72,
+    oneHandedScale: 0.85,
     oneHandedBackdrop: 'blur',
     oneHandedEdgeSnap: false,
-    oneHandedRatio: 'wide',
+    oneHandedRatio: 'slab',
     oneHandedEditing: false,
     oneHandedGestureEnabled: true,
     oneHandedGestureMode: 'both',
     oneHandedGestureActive: false,
+    oneHandedGestureCorner: null,
+    oneHandedGestureProgress: 0,
     dnd: false,
     mediaPlaying: false,
     mediaActive: false,
@@ -444,6 +446,19 @@ export const useControlStore = defineStore('control', {
         this.oneHandedGestureMode = mode
       }
     },
+    setOneHandedGesturePreview(corner, progress, active = true) {
+      if (corner === 'left' || corner === 'right' || corner === null) {
+        this.oneHandedGestureCorner = corner
+      }
+      const p = Number(progress)
+      this.oneHandedGestureProgress = Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : 0
+      this.oneHandedGestureActive = Boolean(active)
+    },
+    clearOneHandedGesturePreview() {
+      this.oneHandedGestureCorner = null
+      this.oneHandedGestureProgress = 0
+      this.oneHandedGestureActive = false
+    },
     activateOneHanded(position) {
       if (position === 'left' || position === 'right') {
         this.oneHandedPosition = position
@@ -451,11 +466,15 @@ export const useControlStore = defineStore('control', {
       this.oneHanded = true
       this.oneHandedEditing = false
       this.oneHandedGestureActive = false
+      this.oneHandedGestureCorner = null
+      this.oneHandedGestureProgress = 0
     },
     exitOneHanded() {
       this.oneHanded = false
       this.oneHandedEditing = false
       this.oneHandedGestureActive = false
+      this.oneHandedGestureCorner = null
+      this.oneHandedGestureProgress = 0
     },
     setBrightness(v) { this.brightness = Math.min(1, Math.max(0, v)) },
     setVolume(v) {

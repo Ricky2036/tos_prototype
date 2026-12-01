@@ -16,6 +16,7 @@ import { clamp, rubberBand, createVelocityTracker } from '../utils/math'
  *                                      //   otherPx = 【副轴】原始位移（第八轮新增，
  *                                      //   需求⑥「X、Y 轴共同跟手」要用它做横向跟随）
  *   alternateAxis,        // 可选的副轴手势，包含 canStart / onStart / onProgress(px) / onRelease(px, cancelled)
+ *   reverseAxis,          // 可选的主轴反向手势（delta < 0），包含 canStart / onStart(e) / onProgress(revPx, otherPx) / onRelease(revPx, otherPx, cancelled)
  *   onRelease(p, velocity, cancelled) => target // 松手：返回 0|1 作为弹簧落点；velocity 单位 progress/s
  * })
  *
@@ -35,7 +36,8 @@ export function useSwipeGesture(elRef, options) {
     onStart = null,
     onProgress = null,
     onRelease = null,
-    alternateAxis = null
+    alternateAxis = null,
+    reverseAxis = null
   } = options
 
   let el = null
@@ -44,10 +46,13 @@ export function useSwipeGesture(elRef, options) {
   let pointerId = null
   let primaryAllowed = false
   let alternateAllowed = false
+  let reverseAllowed = false
   let useAlternate = false
+  let useReverse = false
   let startPos = 0
   let startOther = 0
   let lastDelta = 0
+  let lastOther = 0
   let dragEndAt = 0
   const tracker = createVelocityTracker()
 
@@ -74,14 +79,17 @@ export function useSwipeGesture(elRef, options) {
     if (tracking || e.isPrimary === false || !inEdgeZone(e)) return
     primaryAllowed = !canStart || canStart(e)
     alternateAllowed = Boolean(alternateAxis && (!alternateAxis.canStart || alternateAxis.canStart(e)))
-    if (!primaryAllowed && !alternateAllowed) return
+    reverseAllowed = Boolean(reverseAxis && (!reverseAxis.canStart || reverseAxis.canStart(e)))
+    if (!primaryAllowed && !alternateAllowed && !reverseAllowed) return
     tracking = true
     captured = false
     useAlternate = false
+    useReverse = false
     pointerId = e.pointerId
     startPos = posOf(e)
     startOther = otherOf(e)
     lastDelta = 0
+    lastOther = 0
     tracker.reset()
     tracker.add(0)
     // move/up 挂 window：指针离开窄热区后仍能追踪到阈值并完成手势
@@ -106,8 +114,11 @@ export function useSwipeGesture(elRef, options) {
     if (!captured) {
       // 方向锁定：主轴位移超阈值且明显大于副轴
       if (Math.abs(delta) < threshold && Math.abs(otherDelta) < threshold) return
-      useAlternate = Math.abs(otherDelta) > Math.abs(delta) * 1.2
-      if (useAlternate ? !alternateAllowed : !primaryAllowed || delta < 0) {
+      // 若已显露反向位移且水平尚未远超阈值，暂留一帧以区分“斜向反向滑”与“纯横向切应用”
+      if (reverseAllowed && delta < -2 && Math.abs(delta) < threshold && Math.abs(otherDelta) < threshold * 2) return
+      useReverse = reverseAllowed && delta <= -threshold && Math.abs(delta) >= Math.abs(otherDelta) * 0.45
+      useAlternate = !useReverse && Math.abs(otherDelta) > Math.abs(delta) * 1.2
+      if (useReverse ? !reverseAllowed : useAlternate ? !alternateAllowed : !primaryAllowed || delta < 0) {
         tracking = false
         unbindWindow()
         return
@@ -115,8 +126,18 @@ export function useSwipeGesture(elRef, options) {
       captured = true
       tracker.reset()
       tracker.add(0)
-      if (useAlternate) alternateAxis.onStart?.()
+      if (useReverse) reverseAxis.onStart?.(e)
+      else if (useAlternate) alternateAxis.onStart?.()
       else onStart?.()
+    }
+
+    if (useReverse) {
+      const revDelta = Math.max(0, -delta)
+      lastDelta = revDelta
+      lastOther = otherDelta
+      reverseAxis.onProgress?.(revDelta, otherDelta)
+      e.preventDefault?.()
+      return
     }
 
     if (useAlternate) {
@@ -148,6 +169,10 @@ export function useSwipeGesture(elRef, options) {
     if (!captured) return
     captured = false
     dragEndAt = Date.now()
+    if (useReverse) {
+      reverseAxis.onRelease?.(lastDelta, lastOther, cancelled)
+      return
+    }
     if (useAlternate) {
       alternateAxis.onRelease(lastDelta, cancelled)
       return

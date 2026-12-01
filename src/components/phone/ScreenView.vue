@@ -110,10 +110,10 @@ const oneHandedPositionLabel = computed(() => {
   return control.oneHandedPosition === 'left' ? '左下角' : '右下角'
 })
 
-const ohGestureCorner = ref(null)
-const ohGestureProgress = ref(0)
 const ohGestureArmed = ref(null)
 const ohTopShieldActive = ref(false)
+const aiCornerSide = ref(null)
+const aiCornerProgress = ref(0)
 
 function computeOneHandedLayout(position) {
   const sw = stageSize.value.width || (wideMode.value ? 426.6666667 : 360)
@@ -141,9 +141,9 @@ const oneHandedLayout = computed(() => {
 })
 
 const oneHandedViewStyle = computed(() => {
-  if (!control.oneHanded && ohGestureCorner.value && ohGestureProgress.value > 0) {
-    const L = computeOneHandedLayout(ohGestureCorner.value)
-    const p = ohGestureProgress.value
+  if (!control.oneHanded && control.oneHandedGestureCorner && control.oneHandedGestureProgress > 0) {
+    const L = computeOneHandedLayout(control.oneHandedGestureCorner)
+    const p = control.oneHandedGestureProgress
     const curX = L.left * p
     const curY = L.top * p
     const curScale = 1 + (L.s - 1) * p
@@ -264,18 +264,30 @@ function onOneHandedResizeDown(e) {
   window.addEventListener('pointercancel', onUp)
 }
 
+const aiCornerIndicatorStyle = computed(() => {
+  if (!aiCornerSide.value || aiCornerProgress.value <= 0) return undefined
+  const p = aiCornerProgress.value
+  const dirX = aiCornerSide.value === 'left' ? 1 : -1
+  const tx = dirX * (6 + p * 26)
+  const ty = -(6 + p * 26)
+  const scale = 0.65 + p * 0.4
+  return {
+    transform: `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`,
+    opacity: Math.min(1, 0.25 + p * 1.4)
+  }
+})
+
 let ohGestureCleanup = null
 function onStagePointerDownCapture(e) {
   if (e.button !== undefined && e.button !== 0) return
-  if (!control.oneHandedGestureEnabled) return
   if (!system.screenOn || control.oneHanded || system.baseLayer === 'lock' || system.anyOverlayOpen()) return
+  if (control.oneHandedEditing || control.powerMenuOpen || control.volumePanelOpen || control.flashlightPanelOpen || control.sideVolumeMode !== 'hidden') return
   if (!stageEl.value) return
   if (e.target instanceof Element && e.target.closest('.dev-console, .pc-drawer, .pc-modal')) return
 
   const mode = control.oneHandedGestureMode || 'both'
-  const allowBottom = mode === 'both' || mode === 'bottom'
-  const allowTop = mode === 'both' || mode === 'top'
-  if (!allowBottom && !allowTop) return
+  const allowTop = control.oneHandedGestureEnabled && (mode === 'both' || mode === 'top')
+  const allowAiCorner = !aiCompanion.isOpen && !system.appSwitcherOpen
 
   const stageRect = stageEl.value.getBoundingClientRect()
   const sw = stageSize.value.width || (wideMode.value ? 426.6666667 : 360)
@@ -286,29 +298,30 @@ function onStagePointerDownCapture(e) {
   const outerMargin = 56
   const topCornerSize = 48
 
-  const inBottomZone = allowBottom
+  // 左右下角斜向内滑改为呼出 AI 伴随面板（始终在右侧展开，不区分左右激活）
+  const inBottomCornerZone = allowAiCorner
     && relY >= sh - 76
     && relY <= sh + outerMargin
     && ((relX >= -outerMargin && relX <= 76) || (relX >= sw - 76 && relX <= sw + outerMargin))
-  const inTopZone = !inBottomZone
+  const inTopZone = !inBottomCornerZone
     && allowTop
     && relY >= -outerMargin
     && relY <= topCornerSize
     && ((relX >= -outerMargin && relX <= topCornerSize) || (relX >= sw - topCornerSize && relX <= sw + outerMargin))
-  if (!inBottomZone && !inTopZone) return
+  if (!inBottomCornerZone && !inTopZone) return
 
   ohGestureCleanup?.()
 
-  const scheme = inBottomZone ? 'bottom' : 'top'
+  const scheme = inBottomCornerZone ? 'ai-corner' : 'top'
   const startSide = relX <= sw / 2 ? 'left' : 'right'
-  // 底部手势落在同侧底角；顶部手势向屏幕对侧内部滑动，窗口落在对侧底角
-  const targetSide = scheme === 'bottom' ? startSide : (startSide === 'left' ? 'right' : 'left')
+  // 顶部手势向屏幕对侧内部滑动，窗口落在对侧底角
+  const targetSide = startSide === 'left' ? 'right' : 'left'
   const startX = e.clientX
   const startY = e.clientY
   const downAt = performance.now()
   const pointerId = e.pointerId
 
-  let armed = scheme === 'bottom'
+  let armed = scheme === 'ai-corner'
   let tracking = false
   let cancelled = false
   let lastDiag = 0
@@ -347,7 +360,14 @@ function onStagePointerDownCapture(e) {
     window.removeEventListener('pointermove', onMove, true)
     window.removeEventListener('pointerup', onUp, true)
     window.removeEventListener('pointercancel', onCancel, true)
+    window.removeEventListener('touchmove', onTouchMove, true)
     if (ohGestureCleanup === cleanup) ohGestureCleanup = null
+  }
+
+  const onTouchMove = (ev) => {
+    if (tracking && ev.touches?.length === 1 && ev.cancelable) {
+      ev.preventDefault()
+    }
   }
 
   const onCancel = (ev) => {
@@ -385,11 +405,11 @@ function onStagePointerDownCapture(e) {
     }
 
     const inwardX = startSide === 'left' ? dx : -dx
-    const inwardY = scheme === 'bottom' ? -dy : dy
+    const inwardY = scheme === 'ai-corner' ? -dy : dy
 
     if (!tracking) {
       if (dist < 10) return
-      const validDirection = scheme === 'bottom'
+      const validDirection = scheme === 'ai-corner'
         ? (inwardX > 8 && inwardY > 8)
         : (inwardX > 5 && inwardY > 5)
       if (!validDirection) {
@@ -399,8 +419,11 @@ function onStagePointerDownCapture(e) {
         return
       }
       tracking = true
-      ohGestureCorner.value = targetSide
-      control.oneHandedGestureActive = true
+      if (scheme === 'ai-corner') {
+        aiCornerSide.value = startSide
+      } else {
+        control.setOneHandedGesturePreview(targetSide, 0, true)
+      }
     }
 
     ev.stopPropagation()
@@ -411,21 +434,29 @@ function onStagePointerDownCapture(e) {
     velocity = (diag - lastDiag) / dt
     lastDiag = diag
     lastTime = now
-    ohGestureProgress.value = Math.min(1, Math.max(0, (diag - 8) / 145))
+    const progress = Math.min(1, Math.max(0, (diag - 8) / 145))
+    if (scheme === 'ai-corner') {
+      aiCornerProgress.value = progress
+    } else {
+      control.setOneHandedGesturePreview(targetSide, progress, true)
+    }
   }
 
   const onUp = (ev) => {
     if (ev.pointerId !== pointerId) return
     const wasTracking = tracking
     const wasTopArmed = scheme === 'top' && armed
-    const finalProgress = ohGestureProgress.value
+    const finalProgress = scheme === 'ai-corner' ? aiCornerProgress.value : control.oneHandedGestureProgress
     const shouldActivate = wasTracking && (finalProgress >= 0.3 || (finalProgress >= 0.16 && velocity > 0.45))
 
     cleanup()
     ohGestureArmed.value = null
-    ohGestureProgress.value = 0
-    ohGestureCorner.value = null
-    control.oneHandedGestureActive = false
+    if (scheme === 'ai-corner') {
+      aiCornerSide.value = null
+      aiCornerProgress.value = 0
+    } else {
+      control.clearOneHandedGesturePreview()
+    }
 
     if (wasTracking || wasTopArmed) {
       ev.stopPropagation()
@@ -435,7 +466,11 @@ function onStagePointerDownCapture(e) {
       ohTopShieldActive.value = false
     }
     if (shouldActivate) {
-      control.activateOneHanded(targetSide)
+      if (scheme === 'ai-corner') {
+        aiCompanion.openCompact()
+      } else {
+        control.activateOneHanded(targetSide)
+      }
     }
   }
 
@@ -443,6 +478,7 @@ function onStagePointerDownCapture(e) {
   window.addEventListener('pointermove', onMove, true)
   window.addEventListener('pointerup', onUp, true)
   window.addEventListener('pointercancel', onCancel, true)
+  window.addEventListener('touchmove', onTouchMove, { capture: true, passive: false })
 }
 
 onMounted(() => {
@@ -597,11 +633,11 @@ function useOverlayDriver(name, { axis = 'y', direction = 1, span = GESTURE_SPAN
       return true
     },
     onStart: () => {
-      if (ohTopShieldActive.value || ohGestureCorner.value) return
+      if (ohTopShieldActive.value || control.oneHandedGestureCorner) return
       snapTo(system.overlays[name].progress)
     },
     onProgress: (p) => {
-      if (ohTopShieldActive.value || ohGestureCorner.value) {
+      if (ohTopShieldActive.value || control.oneHandedGestureCorner) {
         if (system.overlays[name].status !== 'closed') system.settleOverlay(name, false)
         snapTo(0)
         return
@@ -610,7 +646,7 @@ function useOverlayDriver(name, { axis = 'y', direction = 1, span = GESTURE_SPAN
       snapTo(p)
     },
     onRelease: (p, velocity) => {
-      if (ohTopShieldActive.value || ohGestureCorner.value) {
+      if (ohTopShieldActive.value || control.oneHandedGestureCorner) {
         system.settleOverlay(name, false)
         snapTo(0)
         return 0
@@ -722,16 +758,16 @@ function onEdgeBack(target) {
   <div
     ref="stageEl"
     class="screen-stage"
-    :class="{ 'is-one-handed': control.oneHanded, 'is-one-handed-dragging': !control.oneHanded && ohGestureProgress > 0 }"
+    :class="{ 'is-one-handed': control.oneHanded, 'is-one-handed-dragging': !control.oneHanded && control.oneHandedGestureProgress > 0 }"
   >
     <div
-      v-show="control.oneHanded || ohGestureProgress > 0"
+      v-show="control.oneHanded || control.oneHandedGestureProgress > 0"
       class="onehanded-backdrop"
       :class="{ 'is-black': control.oneHandedBackdrop === 'black' }"
       :style="{
         backgroundImage: `url(${activeWallpaper})`,
-        opacity: control.oneHanded ? 1 : ohGestureProgress,
-        transition: !control.oneHanded && ohGestureProgress > 0 ? 'none' : undefined
+        opacity: control.oneHanded ? 1 : control.oneHandedGestureProgress,
+        transition: !control.oneHanded && control.oneHandedGestureProgress > 0 ? 'none' : undefined
       }"
       @click="onOneHandedBackdropClick"
     ></div>
@@ -882,7 +918,7 @@ function onEdgeBack(target) {
     <PowerMenu />
     <ShareSheet />
     <AiScreenGlow :active="system.screenOn && (aiCompanion.isOpen || system.baseLayer === 'app') && (system.activeAppId === 'whatsapp' || system.activeAppId === 'chrome') && aiCompanion.scanning" />
-    <AiCompanionPanel v-if="system.screenOn && (aiCompanion.isOpen || (system.baseLayer === 'app' && (system.activeAppId === 'whatsapp' || system.activeAppId === 'chrome')))" />
+    <AiCompanionPanel v-if="system.screenOn && (aiCompanion.isOpen || system.baseLayer !== 'lock')" />
 
     <!-- 顶部边缘手势热区：左/中 = 通知中心，右 1/4 = 控制中心 (当叠层打开时禁用热区避免遮挡头部按钮) -->
     <div
@@ -905,6 +941,20 @@ function onEdgeBack(target) {
       @back="onEdgeBack"
       @ai-companion="onEdgeAiCompanion"
     />
+
+    <!-- 左右底角斜向内滑呼出 AI 伴随视觉指示器 -->
+    <div
+      v-if="aiCornerSide && aiCornerProgress > 0"
+      class="ai-corner-indicator"
+      :class="[aiCornerSide === 'left' ? 'is-left' : 'is-right', { 'is-armed': aiCornerProgress >= 0.3 }]"
+      :style="aiCornerIndicatorStyle"
+      data-testid="ai-corner-indicator"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 24 24" class="ai-corner-star">
+        <path d="M12 2L14.39 9.61L22 12L14.39 14.39L12 22L9.61 14.39L2 12L9.61 9.61L12 2z" fill="currentColor" />
+      </svg>
+    </div>
 
     <!-- 亮度滤镜（永远最上，不拦截事件） -->
     <div class="brightness-filter" :style="{ opacity: dimOpacity }"></div>
@@ -1106,6 +1156,46 @@ function onEdgeBack(target) {
 
 .oh-corner-hold-indicator.is-right {
   right: 12px;
+}
+
+.ai-corner-indicator {
+  position: absolute;
+  bottom: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 30, 44, 0.72);
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  z-index: 95;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.ai-corner-indicator.is-left {
+  left: 14px;
+}
+
+.ai-corner-indicator.is-right {
+  right: 14px;
+}
+
+.ai-corner-indicator.is-armed {
+  background: linear-gradient(135deg, rgba(46, 134, 255, 0.92), rgba(108, 92, 231, 0.92));
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 18px rgba(84, 160, 255, 0.65);
+}
+
+.ai-corner-star {
+  width: 17px;
+  height: 17px;
 }
 
 @keyframes oh-hold-pulse {

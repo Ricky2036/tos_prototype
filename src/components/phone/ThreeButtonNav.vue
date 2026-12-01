@@ -1,13 +1,16 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import { useControlStore } from '../../stores/controlStore'
 import { usePrivacyStore } from '../../stores/privacyStore'
 import { useSystemStore } from '../../stores/systemStore'
+import { useNavOneHanded } from '../../composables/useNavOneHanded'
 import { runBackHandler } from '../../composables/backRegistry'
+import { createVelocityTracker } from '../../utils/math'
 
 /**
  * 经典三键导航栏（Three-Button Navigation Bar）：
  * - 左键 (三条横线 / 菜单 / 多任务)：收起叠层 / 震动反馈
- * - 中键 (空心圆圈 / Home)：直接返回桌面 / 解锁 / 收起叠层
+ * - 中键 (空心圆圈 / Home)：点击返回桌面 / 解锁 / 收起叠层；左右滑动激活单手模式（左滑停左，右滑停右）
  * - 右键 (三角箭头 / 返回)：返回上级应用页面 / 回桌面 / 收起叠层
  * 悬浮于屏幕最底端，高度匹配 --safe-bottom (34px)，深浅自适应。
  */
@@ -16,9 +19,101 @@ const props = defineProps({
 })
 
 const system = useSystemStore()
+const control = useControlStore()
 const privacy = usePrivacyStore()
+const navOneHanded = useNavOneHanded()
+const homeBtnRef = ref(null)
+
+const HOME_SWIPE_SPAN = 110
+let homeSwipeCleanup = null
+let homeDragEndAt = 0
+
+function onHomePointerDown(e) {
+  if (e.button !== undefined && e.button !== 0) return
+  if (e.isPrimary === false) return
+  if (!navOneHanded.canStart()) return
+
+  homeSwipeCleanup?.()
+
+  const outerScale = navOneHanded.measureStageScale(homeBtnRef.value)
+  const pointerId = e.pointerId
+  const startX = e.clientX
+  const startY = e.clientY
+
+  let captured = false
+  let finished = false
+  let side = 'right'
+  let progress = 0
+  const velocity = createVelocityTracker()
+
+  const cleanup = () => {
+    window.removeEventListener('pointermove', onMove, true)
+    window.removeEventListener('pointerup', onUp, true)
+    window.removeEventListener('pointercancel', onCancel, true)
+    window.removeEventListener('blur', onBlur)
+    if (homeSwipeCleanup === cleanup) homeSwipeCleanup = null
+  }
+
+  const finish = (cancelled) => {
+    if (finished) return
+    finished = true
+    cleanup()
+    if (!captured) return
+    homeDragEndAt = Date.now()
+    navOneHanded.settleGesture(side, progress, velocity, HOME_SWIPE_SPAN, cancelled)
+  }
+
+  const onMove = (ev) => {
+    if (ev.pointerId !== pointerId || finished) return
+    const dx = (ev.clientX - startX) / outerScale
+    const dy = (ev.clientY - startY) / outerScale
+
+    if (!captured) {
+      if (Math.abs(dy) >= 12 && Math.abs(dy) > Math.abs(dx) * 1.5) {
+        finished = true
+        cleanup()
+        return
+      }
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 0.65) return
+      captured = true
+      velocity.reset()
+      velocity.add(0)
+    }
+
+    side = dx < 0 ? 'left' : 'right'
+    const absDx = Math.abs(dx)
+    progress = Math.min(1, Math.max(0, (absDx - 8) / HOME_SWIPE_SPAN))
+    velocity.add(absDx)
+    control.setOneHandedGesturePreview(side, progress, true)
+    ev.preventDefault?.()
+    ev.stopPropagation()
+  }
+
+  const onUp = (ev) => {
+    if (ev.pointerId !== pointerId) return
+    finish(false)
+  }
+
+  const onCancel = (ev) => {
+    if (ev.pointerId !== pointerId) return
+    finish(true)
+  }
+
+  const onBlur = () => finish(true)
+
+  homeSwipeCleanup = cleanup
+  window.addEventListener('pointermove', onMove, true)
+  window.addEventListener('pointerup', onUp, true)
+  window.addEventListener('pointercancel', onCancel, true)
+  window.addEventListener('blur', onBlur)
+}
+
+onBeforeUnmount(() => {
+  homeSwipeCleanup?.()
+})
 
 const color = computed(() => (props.dark ? 'rgba(0, 0, 0, 0.75)' : 'rgba(255, 255, 255, 0.9)'))
+const bgColor = computed(() => (props.dark ? '#ffffff' : '#000000'))
 
 function onOverview() {
   if (navigator.vibrate) navigator.vibrate(10)
@@ -32,6 +127,7 @@ function onOverview() {
 }
 
 function onHome() {
+  if (Date.now() - homeDragEndAt < 350) return
   if (navigator.vibrate) navigator.vibrate(10)
   // 叠层关闭优先
   if (system.overlays.appLibrary.status !== 'closed') {
@@ -87,7 +183,7 @@ function onBack() {
 </script>
 
 <template>
-  <div class="three-button-nav" :style="{ color: color }">
+  <div class="three-button-nav" :style="{ color: color, backgroundColor: bgColor }">
     <!-- 左键：任务 / 菜单 (三条横线) -->
     <button class="nav-btn" @click.stop="onOverview" title="多任务">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
@@ -97,8 +193,15 @@ function onBack() {
       </svg>
     </button>
 
-    <!-- 中键：主屏幕 (空心圆圈) -->
-    <button class="nav-btn" @click.stop="onHome" title="主屏幕">
+    <!-- 中键：主屏幕 (空心圆圈，点击回桌面 / 左右滑动激活单手模式) -->
+    <button
+      ref="homeBtnRef"
+      class="nav-btn nav-btn-home"
+      data-testid="three-btn-home"
+      @pointerdown="onHomePointerDown"
+      @click.stop="onHome"
+      title="主屏幕"
+    >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
         <circle cx="12" cy="12" r="8" />
       </svg>
@@ -127,7 +230,8 @@ function onBack() {
   z-index: var(--z-home-indicator);
   pointer-events: auto;
   user-select: none;
-  transition: color 0.2s ease;
+  touch-action: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .nav-btn {
@@ -149,5 +253,9 @@ function onBack() {
   transform: scale(0.84);
   opacity: 0.65;
   background: rgba(255, 255, 255, 0.12);
+}
+
+.nav-btn-home {
+  touch-action: none;
 }
 </style>

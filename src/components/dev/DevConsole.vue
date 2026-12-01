@@ -1051,60 +1051,32 @@ function onToggleFineTune(enabled) {
 
             <div class="pc-section">
               <div class="pc-card-header" style="margin-bottom: 10px;">
-                <span class="pc-card-title">手势激活</span>
-                <label class="pc-switch-wrap">
-                  <input
-                    type="checkbox"
-                    data-testid="onehanded-gesture-switch"
-                    :checked="control.oneHandedGestureEnabled"
-                    @change="control.setOneHandedGestureEnabled($event.target.checked)"
-                  />
-                  <div class="pc-switch"></div>
-                </label>
+                <span class="pc-card-title">导航方式</span>
               </div>
-              <div
-                class="pc-seg"
-                :style="{
-                  opacity: control.oneHandedGestureEnabled ? 1 : 0.45,
-                  pointerEvents: control.oneHandedGestureEnabled ? 'auto' : 'none'
-                }"
-              >
+              <div class="pc-seg">
                 <div
-                  class="pc-seg-thumb-3"
+                  class="pc-seg-thumb"
                   :style="{
-                    transform: control.oneHandedGestureMode === 'both'
-                      ? 'translateX(0)'
-                      : control.oneHandedGestureMode === 'bottom'
-                        ? 'translateX(100%)'
-                        : 'translateX(200%)'
+                    transform: system.navigationMode === 'gesture' ? 'translateX(0)' : 'translateX(100%)'
                   }"
                 ></div>
                 <button
                   type="button"
                   class="pc-seg-btn"
-                  data-testid="onehanded-gesture-both"
-                  :class="{ on: control.oneHandedGestureMode === 'both' }"
-                  @click="control.setOneHandedGestureMode('both')"
+                  data-testid="onehanded-nav-gesture"
+                  :class="{ on: system.navigationMode === 'gesture' }"
+                  @click="system.setNavigationMode('gesture')"
                 >
-                  全部
+                  手势导航
                 </button>
                 <button
                   type="button"
                   class="pc-seg-btn"
-                  data-testid="onehanded-gesture-bottom"
-                  :class="{ on: control.oneHandedGestureMode === 'bottom' }"
-                  @click="control.setOneHandedGestureMode('bottom')"
+                  data-testid="onehanded-nav-three-button"
+                  :class="{ on: system.navigationMode === 'threeButton' }"
+                  @click="system.setNavigationMode('threeButton')"
                 >
-                  底角
-                </button>
-                <button
-                  type="button"
-                  class="pc-seg-btn"
-                  data-testid="onehanded-gesture-top"
-                  :class="{ on: control.oneHandedGestureMode === 'top' }"
-                  @click="control.setOneHandedGestureMode('top')"
-                >
-                  顶角长按
+                  三键导航
                 </button>
               </div>
             </div>
@@ -1925,56 +1897,30 @@ function onToggleFineTune(enabled) {
 
                     <div class="pc-section">
                       <div class="pc-card-header" style="margin-bottom: 10px;">
-                        <span class="pc-card-title">手势激活</span>
-                        <label class="pc-switch-wrap">
-                          <input
-                            type="checkbox"
-                            :checked="control.oneHandedGestureEnabled"
-                            @change="control.setOneHandedGestureEnabled($event.target.checked)"
-                          />
-                          <div class="pc-switch"></div>
-                        </label>
+                        <span class="pc-card-title">导航方式</span>
                       </div>
-                      <div
-                        class="pc-seg"
-                        :style="{
-                          opacity: control.oneHandedGestureEnabled ? 1 : 0.45,
-                          pointerEvents: control.oneHandedGestureEnabled ? 'auto' : 'none'
-                        }"
-                      >
+                      <div class="pc-seg">
                         <div
-                          class="pc-seg-thumb-3"
+                          class="pc-seg-thumb"
                           :style="{
-                            transform: control.oneHandedGestureMode === 'both'
-                              ? 'translateX(0)'
-                              : control.oneHandedGestureMode === 'bottom'
-                                ? 'translateX(100%)'
-                                : 'translateX(200%)'
+                            transform: system.navigationMode === 'gesture' ? 'translateX(0)' : 'translateX(100%)'
                           }"
                         ></div>
                         <button
                           type="button"
                           class="pc-seg-btn"
-                          :class="{ on: control.oneHandedGestureMode === 'both' }"
-                          @click="control.setOneHandedGestureMode('both')"
+                          :class="{ on: system.navigationMode === 'gesture' }"
+                          @click="system.setNavigationMode('gesture')"
                         >
-                          全部
+                          手势导航
                         </button>
                         <button
                           type="button"
                           class="pc-seg-btn"
-                          :class="{ on: control.oneHandedGestureMode === 'bottom' }"
-                          @click="control.setOneHandedGestureMode('bottom')"
+                          :class="{ on: system.navigationMode === 'threeButton' }"
+                          @click="system.setNavigationMode('threeButton')"
                         >
-                          底角
-                        </button>
-                        <button
-                          type="button"
-                          class="pc-seg-btn"
-                          :class="{ on: control.oneHandedGestureMode === 'top' }"
-                          @click="control.setOneHandedGestureMode('top')"
-                        >
-                          顶角长按
+                          三键导航
                         </button>
                       </div>
                     </div>

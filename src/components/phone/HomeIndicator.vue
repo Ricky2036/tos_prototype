@@ -3,9 +3,12 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import QuickAppSwitch from './QuickAppSwitch.vue'
 import { useSwipeGesture } from '../../composables/useSwipeGesture'
 import { useSpring } from '../../composables/useSpring'
+import { useNavOneHanded } from '../../composables/useNavOneHanded'
+import { useControlStore } from '../../stores/controlStore'
 import { usePrivacyStore } from '../../stores/privacyStore'
 import { useSystemStore } from '../../stores/systemStore'
 import { useShareStore } from '../../stores/shareStore'
+import { createVelocityTracker } from '../../utils/math'
 
 /**
  * 底部 Home Indicator 手势条：
@@ -20,11 +23,15 @@ const props = defineProps({
 })
 
 const system = useSystemStore()
+const control = useControlStore()
 const shareStore = useShareStore()
 const privacy = usePrivacyStore()
+const navOneHanded = useNavOneHanded()
 const rootRef = ref(null)
 const quickSwitch = ref(null)
 const GESTURE_SPAN = 260 // 更小的满量程 → 同样位移给出更大进度，更跟手
+const NAV_OH_SPAN = 90
+let navOhState = null
 
 const { value: springVal, animateTo, snapTo } = useSpring(0, 'ios-snappy')
 watch(springVal, (v) => system.setHomeGestureProgress(v))
@@ -116,6 +123,46 @@ const gesture = useSwipeGesture(rootRef, {
     onStart: () => quickSwitch.value?.begin(),
     onProgress: (x) => quickSwitch.value?.move(x),
     onRelease: (_, cancelled) => quickSwitch.value?.release(cancelled)
+  },
+  reverseAxis: {
+    canStart: () => navOneHanded.canStart(),
+    onStart() {
+      navOhState = {
+        outerScale: navOneHanded.measureStageScale(rootRef.value),
+        side: control.oneHandedPosition || 'right',
+        lockedSide: false,
+        progress: 0,
+        velocity: createVelocityTracker()
+      }
+      navOhState.velocity.add(0)
+      control.setOneHandedGesturePreview(navOhState.side, 0, true)
+    },
+    onProgress(revPx, otherPx) {
+      if (!navOhState) return
+      const dy = Math.max(0, revPx / navOhState.outerScale)
+      const dx = otherPx / navOhState.outerScale
+      if (dx <= -2) {
+        navOhState.side = 'left'
+        navOhState.lockedSide = true
+      } else if (dx >= 2) {
+        navOhState.side = 'right'
+        navOhState.lockedSide = true
+      } else if (!navOhState.lockedSide) {
+        if (dx < 0) navOhState.side = 'left'
+        else if (dx > 0) navOhState.side = 'right'
+      }
+      const effectiveTravel = dy + Math.min(Math.abs(dx), dy) * 0.35
+      const progress = Math.min(1, Math.max(0, (effectiveTravel - 6) / NAV_OH_SPAN))
+      navOhState.progress = progress
+      navOhState.velocity.add(effectiveTravel)
+      control.setOneHandedGesturePreview(navOhState.side, progress, true)
+    },
+    onRelease(_, __, cancelled) {
+      if (!navOhState) return
+      const { side, progress, velocity } = navOhState
+      navOhState = null
+      navOneHanded.settleGesture(side, progress, velocity, NAV_OH_SPAN, cancelled)
+    }
   },
   canStart: () =>
     Boolean(privacy.settingsPage) ||
@@ -258,7 +305,7 @@ function onTap() {
   bottom: 0;
   left: 76px;
   right: 76px;
-  /* 热区高于视觉条：向上透明延伸，同时避开左右底角单手模式手势热区 */
+  /* 热区高于视觉条：向上透明延伸，同时避开左右底角 AI 伴随手势热区 */
   height: var(--home-indicator-zone);
   display: flex;
   align-items: flex-end;
