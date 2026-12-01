@@ -300,7 +300,8 @@ test('单选弹窗走标准底部弹层，不用居中对话框', () => {
 
 test('SIM 卡图标四处同源（MsgSimIcon）', () => {
   const icon = strip(read(`${DIR}/components/MsgSimIcon.vue`))
-  assert.match(icon, /M6\.6 3\.6h7\.6l4\.4 4\.4/, '右上折角外框')
+  assert.ok(icon.includes('l4.1 4.1'), '右上折角外框')
+  assert.ok(icon.includes('width="5.8"'), '底部横条长度（占内宽 48%，按真机像素比例）')
   // 真机是「外框折角 + 底部一条横条」，不是 2×2 芯片格（2026-11-30 Ricky 纠正）
   assert.equal((icon.match(/<rect/g) || []).length, 1, '只应有一条底部横条')
   assert.ok(!icon.includes('width="3.2"'), '不应再有四格芯片')
