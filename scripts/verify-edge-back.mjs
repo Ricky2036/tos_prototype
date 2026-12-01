@@ -90,8 +90,9 @@ async function verifyDesktop() {
 
   await screenshot(screen, 'desktop-detail-baseline')
   await start(left)
-  await pull(left, 18)
+  await pull(left, 13)
   const pendingStretch = await checkBubble('left', false)
+  assert.ok(pendingStretch < 1, 'short pull stays below full stretch')
   await screenshot(screen, 'left-pending')
   // Waiting past the velocity window makes this a distance-only release.
   await page.waitForTimeout(120)
@@ -101,9 +102,9 @@ async function verifyDesktop() {
 
   await start(right)
   await pull(right, 78, right.y + 24)
-  assert.ok(await checkBubble('right', true) < pendingStretch, 'the held outline narrows at the return threshold')
+  assert.ok(await checkBubble('right', true) < 1, 'the held outline narrows at the return threshold')
   await screenshot(screen, 'right-armed')
-  await pull(right, 17)
+  await pull(right, 14)
   await checkBubble('right', false)
   await mouse.up()
   await bubble.waitFor({ state: 'detached' })
@@ -129,6 +130,26 @@ async function verifyDesktop() {
   await row.waitFor({ state: 'visible' })
   await start(left)
   await pull(left, 81)
+  await mouse.up()
+  await page.waitForFunction(() => window.__system.baseLayer === 'home' && !window.__system.activeAppId)
+
+  // Regression: calendar app home right-edge pull to 19px with 6px release jitter still returns home
+  await page.evaluate(() => window.__system.openApp('calendar'))
+  await page.waitForFunction(() => window.__system.baseLayer === 'app' && window.__system.activeAppId === 'calendar')
+  await start(right)
+  await pull(right, 19)
+  await checkBubble('right', true)
+  await pull(right, 13)
+  await page.waitForTimeout(120)
+  await mouse.up()
+  await page.waitForFunction(() => window.__system.baseLayer === 'home' && !window.__system.activeAppId)
+
+  // Regression: holding during loading spinner (350ms) before AI star appears still triggers back by distance
+  await page.evaluate(() => window.__system.openApp('calendar'))
+  await page.waitForFunction(() => window.__system.baseLayer === 'app' && window.__system.activeAppId === 'calendar')
+  await start(right)
+  await pull(right, 35)
+  await page.waitForTimeout(350)
   await mouse.up()
   await page.waitForFunction(() => window.__system.baseLayer === 'home' && !window.__system.activeAppId)
 

@@ -55,6 +55,9 @@ const system = useSystemStore()
 const wallpaperStore = useWallpaperStore()
 const shareStore = useShareStore()
 const aiCompanion = useAiCompanionStore()
+if (typeof window !== 'undefined') {
+  window.__aiCompanion = aiCompanion
+}
 watch(() => system.baseLayer, (layer) => {
   if (layer === 'lock' || layer === 'home') aiCompanion.close()
 })
@@ -698,14 +701,18 @@ const edgeBackTarget = computed(() => {
   if (backOverlays.value.length) return `overlay:${backOverlays.value.join(',')}`
   if (privacy.settingsPage) return `privacy:${privacy.settingsPage}`
   if (system.baseLayer === 'app') return `app:${system.activeAppId}:${shareStore.isOpen}`
+  if (system.baseLayer === 'home') return 'home'
   return null
 })
 
+function onEdgeAiCompanion() {
+  aiCompanion.openCompact()
+}
+
 function onEdgeBack(target) {
-  if (edgeBackTarget.value !== target) return
   if (backOverlays.value.length) {
     for (const key of backOverlays.value) system.requestCloseOverlay(key)
-  } else if (!runBackHandler() && system.baseLayer === 'app') {
+  } else if (!runBackHandler() && (system.baseLayer === 'app' || target?.startsWith('app:'))) {
     system.goHome()
   }
 }
@@ -874,8 +881,8 @@ function onEdgeBack(target) {
     <SideVolumeOverlay />
     <PowerMenu />
     <ShareSheet />
-    <AiScreenGlow :active="system.screenOn && system.baseLayer === 'app' && (system.activeAppId === 'whatsapp' || system.activeAppId === 'chrome') && aiCompanion.scanning" />
-    <AiCompanionPanel v-if="system.screenOn && system.baseLayer === 'app' && (system.activeAppId === 'whatsapp' || system.activeAppId === 'chrome')" />
+    <AiScreenGlow :active="system.screenOn && (aiCompanion.isOpen || system.baseLayer === 'app') && (system.activeAppId === 'whatsapp' || system.activeAppId === 'chrome') && aiCompanion.scanning" />
+    <AiCompanionPanel v-if="system.screenOn && (aiCompanion.isOpen || (system.baseLayer === 'app' && (system.activeAppId === 'whatsapp' || system.activeAppId === 'chrome')))" />
 
     <!-- 顶部边缘手势热区：左/中 = 通知中心，右 1/4 = 控制中心 (当叠层打开时禁用热区避免遮挡头部按钮) -->
     <div
@@ -896,6 +903,7 @@ function onEdgeBack(target) {
       :target="edgeBackTarget"
       :show-bubble="backOverlays.length === 0"
       @back="onEdgeBack"
+      @ai-companion="onEdgeAiCompanion"
     />
 
     <!-- 亮度滤镜（永远最上，不拦截事件） -->
