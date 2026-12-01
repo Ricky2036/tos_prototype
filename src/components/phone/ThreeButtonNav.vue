@@ -113,7 +113,12 @@ onBeforeUnmount(() => {
 })
 
 const color = computed(() => (props.dark ? 'rgba(0, 0, 0, 0.75)' : 'rgba(255, 255, 255, 0.9)'))
-const bgColor = computed(() => (props.dark ? '#ffffff' : '#000000'))
+const bgColor = computed(() => {
+  if (system.baseLayer === 'home' && !system.anyOverlayOpen() && !privacy.settingsPage) {
+    return 'transparent'
+  }
+  return props.dark ? '#ffffff' : '#000000'
+})
 
 function onOverview() {
   if (navigator.vibrate) navigator.vibrate(10)
