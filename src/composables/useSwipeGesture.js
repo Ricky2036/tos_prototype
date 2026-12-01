@@ -15,7 +15,7 @@ import { clamp, rubberBand, createVelocityTracker } from '../utils/math'
  *                                      //   deltaPx = 主轴位移（带橡皮筋）；
  *                                      //   otherPx = 【副轴】原始位移（第八轮新增，
  *                                      //   需求⑥「X、Y 轴共同跟手」要用它做横向跟随）
- *   alternateAxis,        // 可选的副轴手势，包含 canStart / onProgress(px) / onRelease(px, cancelled)
+ *   alternateAxis,        // 可选的副轴手势，包含 canStart / onStart / onProgress(px) / onRelease(px, cancelled)
  *   onRelease(p, velocity, cancelled) => target // 松手：返回 0|1 作为弹簧落点；velocity 单位 progress/s
  * })
  *
@@ -115,7 +115,8 @@ export function useSwipeGesture(elRef, options) {
       captured = true
       tracker.reset()
       tracker.add(0)
-      if (!useAlternate) onStart?.()
+      if (useAlternate) alternateAxis.onStart?.()
+      else onStart?.()
     }
 
     if (useAlternate) {

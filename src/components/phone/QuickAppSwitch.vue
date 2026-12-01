@@ -22,11 +22,9 @@ const privacy = usePrivacyStore()
 const share = useShareStore()
 provide('appPreview', true)
 
-const card = ref(null)
-const previewId = ref(null)
-const previewX = ref(0)
-const cornerProgress = ref(0)
-const previewApp = computed(() => getApp(previewId.value))
+const incoming = ref(null)
+const handoff = ref(null)
+const panels = computed(() => [handoff.value, incoming.value].filter(Boolean))
 let gesture = null
 let dwellTimer
 let switchOrder = []
@@ -44,8 +42,10 @@ const canDwell = computed(() =>
 )
 
 function canStart() {
-  return eligible.value && !gesture && (system.recentApps.length > 0 || canDwell.value) &&
-    (system.baseLayer === 'home' || Boolean(screenRef.el?.querySelector('.app-window[data-phase="open"]')))
+  return eligible.value && (!gesture || gesture.settling) &&
+    (system.recentApps.length > 0 || canDwell.value) &&
+    (system.baseLayer === 'home' || handoff.value?.el || gesture?.settling ||
+      Boolean(screenRef.el?.querySelector('.app-window[data-phase="open"]')))
 }
 
 function clearDwell() {
@@ -57,12 +57,15 @@ function reset(g = gesture) {
   if (!g || gesture !== g) return
   clearDwell()
   for (const animation of g.animations) animation.cancel()
-  if (g.source) {
+  if (g.front) {
+    g.front.x = 0
+    g.front.corner = 0
+  } else if (g.source) {
     g.source.style.translate = g.sourceTranslate
     g.source.style.clipPath = g.sourceClipPath
   }
   gesture = null
-  previewId.value = null
+  incoming.value = null
 }
 
 function retargetDwell(g, dx) {
@@ -83,45 +86,63 @@ function retargetDwell(g, dx) {
 const px = (x) => `${x}px 0px`
 const roundedClip = (progress) => `inset(0 round calc(var(--screen-radius) * ${progress}))`
 
-function move(clientDx) {
-  if (!gesture) {
-    if (!canStart()) return
-    const screen = screenRef.el
-    const width = screen?.offsetWidth
-    if (!width) return
-    if (lastRecent !== system.recentApps) switchOrder = [...system.recentApps]
-    const source = screen.querySelector('.app-window[data-phase="open"]')
-    gesture = {
-      appId: system.activeAppId,
-      source,
-      sourceTranslate: source?.style.translate,
-      sourceClipPath: source?.style.clipPath,
-      width,
-      scale: screen.getBoundingClientRect().width / width || 1,
-      dx: 0,
-      sourceX: 0,
-      sign: 0,
-      target: null,
-      animations: [],
-      velocity: createVelocityTracker()
-    }
+function begin() {
+  if (!canStart()) return
+  // A new horizontal gesture can take over the preview before the live app is ready.
+  if (gesture?.commit) completeSwitch(gesture, true)
+  else reset()
+
+  const screen = screenRef.el
+  const width = screen?.offsetWidth
+  if (!width) return
+  if (lastRecent !== system.recentApps) switchOrder = [...system.recentApps]
+  const front = handoff.value
+  const source = front?.el || screen.querySelector('.app-window[data-phase="open"]')
+  gesture = {
+    appId: system.activeAppId,
+    source,
+    front,
+    sourceTranslate: source?.style.translate,
+    sourceClipPath: source?.style.clipPath,
+    baseX: front?.x || 0,
+    baseCorner: front?.corner || 0,
+    width,
+    scale: screen.getBoundingClientRect().width / width || 1,
+    dx: 0,
+    sourceX: 0,
+    corner: 0,
+    sign: 0,
+    target: null,
+    animations: [],
+    velocity: createVelocityTracker()
   }
+}
+
+function move(clientDx) {
   const g = gesture
-  if (g.settling) return
+  if (!g || g.settling) return
   const dx = Math.max(-g.width, Math.min(clientDx / g.scale, g.width))
   g.velocity.add(dx)
   g.dx = dx
   g.sign = Math.sign(dx)
   const index = switchOrder.indexOf(g.appId)
-  g.target = g.sign && (index >= 0 ? switchOrder[index + g.sign] : g.sign > 0 && switchOrder[0])
-  g.sourceX = g.target ? dx : dx * 0.24
-  cornerProgress.value = Math.min(1, Math.abs(dx) / ROUNDING_DISTANCE)
-  if (g.source) {
+  g.target = (g.sign && (index >= 0 ? switchOrder[index + g.sign] : g.sign > 0 && switchOrder[0])) || null
+  g.sourceX = g.baseX + (g.target ? dx : dx * 0.24)
+  g.corner = Math.max(g.baseCorner, Math.min(1, Math.abs(dx) / ROUNDING_DISTANCE))
+  if (g.front) {
+    g.front.x = g.sourceX
+    g.front.corner = g.corner
+  } else if (g.source) {
     g.source.style.translate = px(g.sourceX)
-    g.source.style.clipPath = roundedClip(cornerProgress.value)
+    g.source.style.clipPath = roundedClip(g.corner)
   }
-  previewX.value = dx - g.sign * (g.width + 8)
-  previewId.value = g.target || null
+  if (incoming.value?.id !== g.target) {
+    incoming.value = g.target ? { id: g.target, app: getApp(g.target), x: 0, corner: 0 } : null
+  }
+  if (incoming.value) {
+    incoming.value.x = g.sourceX - g.sign * (g.width + 8)
+    incoming.value.corner = g.corner
+  }
   retargetDwell(g, dx)
 }
 
@@ -138,75 +159,93 @@ async function settle(g, commit) {
   if (g.settling) return
   clearDwell()
   g.settling = true
+  g.commit = commit
   await nextTick()
   if (gesture !== g) return
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const preview = previewId.value ? card.value : null
   const offscreen = g.sign * (g.width + 8)
-  const clip = roundedClip(cornerProgress.value)
+  const clip = roundedClip(g.corner)
   const animate = (element, from, to, fullscreen) => {
     if (!element || reduce) return
-    g.animations.push(element.animate(
+    const animation = element.animate(
       [
         { translate: px(from), clipPath: clip },
         { translate: px(to), clipPath: fullscreen ? roundedClip(0) : clip }
       ],
       { duration: SETTLE_MS, easing: SETTLE_EASE, fill: 'both' }
-    ))
+    )
+    g.animations.push(animation)
+    return animation
   }
 
   animate(g.source, g.sourceX, commit ? offscreen : 0, !commit)
-  animate(preview, previewX.value, commit ? 0 : -offscreen, commit)
+  const preview = incoming.value
+  if (preview) g.previewAnimation = animate(preview.el, preview.x, commit ? 0 : -offscreen, commit)
   await Promise.all(g.animations.map((animation) => animation.finished.catch(() => {})))
   if (gesture !== g) return
+  if (commit) completeSwitch(g)
+  else reset(g)
+}
 
-  if (!commit || !eligible.value || !system.recentApps.includes(g.target)) {
+function completeSwitch(g, interrupted = false) {
+  const panel = incoming.value
+  if (!panel || !eligible.value || !system.recentApps.includes(panel.id)) {
     reset(g)
     return
   }
 
-  // Hold the incoming card in place while the real application becomes ready.
-  previewX.value = 0
-  cornerProgress.value = 0
-  g.committing = true
-  system.resumeApp(g.target)
+  const progress = interrupted ? (g.previewAnimation?.effect.getComputedTiming().progress ?? 0) : 1
+  const x = panel.x * (1 - progress)
+  const corner = panel.corner * (1 - progress)
+  reset(g)
+  panel.x = x
+  panel.corner = corner
+  handoff.value = panel
+  system.resumeApp(panel.id)
   lastRecent = system.recentApps
+
+  // Keep this exact panel mounted until it can hand off to the live application.
   const deadline = performance.now() + 800
   const revealApp = () => {
-    if (gesture !== g) return
+    if (handoff.value !== panel) return
     const app = screenRef.el?.querySelector('.app-window[data-phase="open"][data-content-ready="true"]')
-    if (app?.dataset.appId === g.target || performance.now() >= deadline) reset(g)
+    const ready = app?.dataset.appId === panel.id || performance.now() >= deadline
+    if (!gesture && ready) handoff.value = null
     else requestAnimationFrame(revealApp)
   }
   requestAnimationFrame(revealApp)
 }
 
 watch([eligible, () => system.activeAppId, () => system.recentApps], ([allowed, appId, recent]) => {
-  const g = gesture
-  if (!allowed || (g && (g.committing ? appId !== g.target : appId !== g.appId))) reset(g)
+  if (!allowed || (gesture && appId !== gesture.appId)) reset()
+  if (!allowed || (handoff.value && handoff.value.id !== appId)) handoff.value = null
   if (recent !== lastRecent) {
     switchOrder = [...recent]
     lastRecent = recent
-    if (g && !g.committing) reset(g)
+    reset()
   }
 })
 watch(canDwell, (allowed) => { if (!allowed) clearDwell() })
-onBeforeUnmount(() => reset())
+onBeforeUnmount(() => {
+  reset()
+  handoff.value = null
+})
 
-defineExpose({ canStart, move, release })
+defineExpose({ canStart, begin, move, release })
 </script>
 
 <template>
   <div
-    v-if="previewId"
-    ref="card"
+    v-for="panel in panels"
+    :key="panel.id"
+    :ref="(el) => { panel.el = el }"
     class="quick-switch-card"
-    :data-app-id="previewId"
-    :style="{ translate: px(previewX), clipPath: roundedClip(cornerProgress), background: previewApp?.gradient }"
+    :data-app-id="panel.id"
+    :style="{ translate: px(panel.x), clipPath: roundedClip(panel.corner), background: panel.app?.gradient }"
     inert
     aria-hidden="true"
   >
-    <component :is="resolveAppComponent(previewId)" :key="previewId" :app="previewApp" />
+    <component :is="resolveAppComponent(panel.id)" :app="panel.app" />
   </div>
 </template>
 

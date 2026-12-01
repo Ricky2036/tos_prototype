@@ -113,6 +113,7 @@ const gesture = useSwipeGesture(rootRef, {
   threshold: 5,
   alternateAxis: {
     canStart: () => quickSwitch.value?.canStart(),
+    onStart: () => quickSwitch.value?.begin(),
     onProgress: (x) => quickSwitch.value?.move(x),
     onRelease: (_, cancelled) => quickSwitch.value?.release(cancelled)
   },
