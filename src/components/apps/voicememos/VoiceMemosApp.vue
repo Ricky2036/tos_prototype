@@ -4,7 +4,7 @@ import { useRecorderStore } from '../../../stores/recorderStore'
 import { useSystemStore } from '../../../stores/systemStore'
 import { useNotificationsStore } from '../../../stores/notificationsStore'
 import NotificationPermissionModal from '../../ui/NotificationPermissionModal.vue'
-import PlayIcon from '../../ui/PlayIcon.vue'
+import LIcon from '../../ui/LIcon.vue'
 
 const recorder = useRecorderStore()
 const system = useSystemStore()
@@ -114,10 +114,8 @@ function formatDuration(sec) {
           :disabled="!recorder.isRecording"
           @click="togglePause"
         >
-          <PlayIcon v-if="recorder.isPaused" variant="md" color="currentColor" />
-          <svg v-else width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-          </svg>
+          <LIcon v-if="recorder.isPaused" name="play" :size="18" :filled="true" />
+          <LIcon v-else name="pause" :size="18" :filled="true" />
         </button>
 
         <!-- 主录音/停止按钮 -->

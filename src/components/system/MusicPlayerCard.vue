@@ -4,7 +4,6 @@ import { useControlStore } from '../../stores/controlStore'
 import albumCover from '../../assets/icons/album_cover.png'
 import LIcon from '../ui/LIcon.vue'
 import { GLYPHS } from '../../assets/icons/glyphs'
-import PlayIcon from '../ui/PlayIcon.vue'
 
 const props = defineProps({
   isIsland: {
@@ -58,8 +57,8 @@ function togglePlay(e) {
           <LIcon name="skipBack" :size="20" :filled="true" />
         </button>
         <div class="lp-play" @click="togglePlay" title="播放/暂停">
-          <svg v-if="control.mediaPlaying" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-          <PlayIcon v-else variant="lg" color="currentColor" />
+          <LIcon v-if="control.mediaPlaying" name="pause" :size="28" :filled="true" />
+          <LIcon v-else name="play" :size="28" :filled="true" />
         </div>
         <button class="lp-btn lp-skip-btn" @click.stop="" title="下一首">
           <LIcon name="skipForward" :size="20" :filled="true" />

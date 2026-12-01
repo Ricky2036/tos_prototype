@@ -4,7 +4,7 @@ import ListCell from '../../../ui/ListCell.vue'
 import ToggleSwitch from '../../../ui/ToggleSwitch.vue'
 import HSettingSlider from '../subpage/HSettingSlider.vue'
 import { useSoundSettingsStore } from '../../../../stores/soundSettingsStore'
-import PlayIcon from '../../../ui/PlayIcon.vue'
+import LIcon from '../../../ui/LIcon.vue'
 
 const emit = defineEmits(['back'])
 const sound = useSoundSettingsStore()
@@ -15,7 +15,7 @@ const sound = useSoundSettingsStore()
     <div class="haptics-visual">
       <div class="haptics-disc"></div>
       <button class="haptics-play" type="button" aria-label="播放演示">
-        <PlayIcon variant="sm" color="#FFFFFF" />
+        <LIcon name="play" :size="16" :filled="true" />
       </button>
     </div>
 
@@ -94,6 +94,7 @@ const sound = useSoundSettingsStore()
   height: 46px;
   border-radius: 50%;
   background: rgba(17, 17, 17, 0.55);
+  color: #ffffff;
   border: none;
   display: flex;
   align-items: center;

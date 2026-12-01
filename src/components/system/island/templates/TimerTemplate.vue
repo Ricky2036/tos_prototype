@@ -4,7 +4,7 @@ import { useOs16IslandStore, OS16_TEMPLATES } from '../../../../stores/os16Islan
 import { useClockStore } from '../../../../stores/clockStore'
 
 import iconTimer from '../../../../assets/island/base/icon_timer.svg'
-import PlayIcon from '../../../ui/PlayIcon.vue'
+import LIcon from '../../../ui/LIcon.vue'
 
 const store = useOs16IslandStore()
 const clockStore = useClockStore()
@@ -92,12 +92,8 @@ function onTogglePause() {
         :title="isPaused ? '继续倒计时' : '暂停倒计时'"
       >
         <!-- 运行中：Figma 原厂双竖条暂停矢量 -->
-        <svg v-if="!isPaused" width="42" height="42" viewBox="470 453 42 42" fill="none">
-          <rect x="485.166" y="466.223" width="3.88889" height="15.5556" rx="1.11111" fill="white"/>
-          <rect x="492.943" y="466.223" width="3.88889" height="15.5556" rx="1.11111" fill="white"/>
-        </svg>
-        <!-- 暂停后：复用音乐播放图标，保持统一纯白风格与按键底色 -->
-        <PlayIcon v-else variant="md" color="white" />
+        <LIcon v-if="!isPaused" name="pause" :size="20" :filled="true" />
+        <LIcon v-else name="play" :size="20" :filled="true" />
       </button>
     </div>
   </div>

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useOs16IslandStore } from '../../../../stores/os16IslandStore'
-import PlayIcon from '../../../ui/PlayIcon.vue'
+import LIcon from '../../../ui/LIcon.vue'
 
 const store = useOs16IslandStore()
 
@@ -41,12 +41,8 @@ function onToggleMute() {
         :title="isMuted ? '开启拾音' : '暂停拾音'"
       >
         <!-- 拾音中：Figma 原厂双竖条暂停矢量 -->
-        <svg v-if="!isMuted" width="42" height="42" viewBox="470 453 42 42" fill="none">
-          <rect x="485.166" y="466.223" width="3.88889" height="15.5556" rx="1.11111" fill="white"/>
-          <rect x="492.943" y="466.223" width="3.88889" height="15.5556" rx="1.11111" fill="white"/>
-        </svg>
-        <!-- 暂停拾音：复用音乐播放图标，保持统一纯白风格与按键底色 -->
-        <PlayIcon v-else variant="md" color="white" />
+        <LIcon v-if="!isMuted" name="pause" :size="20" :filled="true" />
+        <LIcon v-else name="play" :size="20" :filled="true" />
       </button>
     </div>
   </div>

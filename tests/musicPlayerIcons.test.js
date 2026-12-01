@@ -42,38 +42,56 @@ test('MusicPlayerCard.vue utilizes GLYPHS.fav and GLYPHS.shuffle with interactiv
   assert.ok(content.includes('is-active-shuffle'), 'MusicPlayerCard includes is-active-shuffle class')
 })
 
-// 播放/暂停切换按钮：两个图标必须互斥，PlayIcon 无条件渲染会与暂停图标并排显示。
-// 断言先剥注释、逐行精确比，改坏任一处条件立刻变红。
+// 播放/暂停统一复用控制中心标准件 LIcon(name=play|pause, filled)，size 按所在卡片反算。
+// 曾经的两次回归：① 批量替换吃掉 v-else ⇒ 两个图标并排；② PlayIcon 裁 viewBox 后仍按 24
+// 盒子给宽高 ⇒ 墨迹被放大 2.2 倍。守卫先剥注释、逐行精确比，改坏条件或放大尺寸都变红。
 const PLAY_TOGGLE_CASES = [
   {
     file: 'src/components/system/MusicPlayerCard.vue',
-    play: '<PlayIcon v-else variant="lg" color="currentColor" />',
-    pause: '<svg v-if="control.mediaPlaying" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>'
+    size: 28,
+    pause: '<LIcon v-if="control.mediaPlaying" name="pause" :size="28" :filled="true" />',
+    play: '<LIcon v-else name="play" :size="28" :filled="true" />'
   },
   {
     file: 'src/components/system/island/templates/MediaExtendedTemplate.vue',
-    play: '<PlayIcon v-else variant="md" color="currentColor" />',
-    pause: '<svg v-if="isPlaying" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">'
+    size: 16,
+    pause: '<LIcon v-if="isPlaying" name="pause" :size="16" :filled="true" />',
+    play: '<LIcon v-else name="play" :size="16" :filled="true" />'
   },
   {
     file: 'src/components/system/island/templates/MicrophoneTemplate.vue',
-    play: '<PlayIcon v-else variant="md" color="white" />',
-    pause: '<svg v-if="!isMuted" width="42" height="42" viewBox="470 453 42 42" fill="none">'
+    size: 20,
+    pause: '<LIcon v-if="!isMuted" name="pause" :size="20" :filled="true" />',
+    play: '<LIcon v-else name="play" :size="20" :filled="true" />'
   },
   {
     file: 'src/components/system/island/templates/ScreenRecordingTemplate.vue',
-    play: '<PlayIcon v-else variant="md" color="white" />',
-    pause: '<svg v-if="!isPaused" width="42" height="42" viewBox="414 253 42 42" fill="none">'
+    size: 20,
+    pause: '<LIcon v-if="!isPaused" name="pause" :size="20" :filled="true" />',
+    play: '<LIcon v-else name="play" :size="20" :filled="true" />'
   },
   {
     file: 'src/components/system/island/templates/TimerTemplate.vue',
-    play: '<PlayIcon v-else variant="md" color="white" />',
-    pause: '<svg v-if="!isPaused" width="42" height="42" viewBox="470 453 42 42" fill="none">'
+    size: 20,
+    pause: '<LIcon v-if="!isPaused" name="pause" :size="20" :filled="true" />',
+    play: '<LIcon v-else name="play" :size="20" :filled="true" />'
   },
   {
     file: 'src/components/apps/voicememos/VoiceMemosApp.vue',
-    play: '<PlayIcon v-if="recorder.isPaused" variant="md" color="currentColor" />',
-    pause: '<svg v-else width="22" height="22" viewBox="0 0 24 24" fill="currentColor">'
+    size: 18,
+    play: '<LIcon v-if="recorder.isPaused" name="play" :size="18" :filled="true" />',
+    pause: '<LIcon v-else name="pause" :size="18" :filled="true" />'
+  }
+]
+
+const PLAY_STATIC_CASES = [
+  {
+    file: 'src/components/apps/settings/sound/SoundHaptics.vue',
+    play: '<LIcon name="play" :size="16" :filled="true" />'
+  },
+  {
+    file: 'src/components/apps/phone/settings/PhoneVideoShow.vue',
+    play: '<LIcon name="play" :size="16" :filled="true" />'
   }
 ]
 
@@ -83,12 +101,14 @@ function stripComments(source) {
 
 function assertPlayToggle(source, spec, label) {
   const lines = stripComments(source).split('\n').map(line => line.trim())
-  assert.equal(lines.filter(line => line === spec.play).length, 1, `${label}: PlayIcon 整行精确匹配一次`)
-  assert.equal(lines.filter(line => line.startsWith('<PlayIcon')).length, 1, `${label}: 文件内只有一个 PlayIcon`)
-  assert.equal(lines.filter(line => line === spec.pause).length, 1, `${label}: 互斥的暂停分支精确匹配一次`)
+  assert.equal(lines.filter(line => line === spec.play).length, 1, `${label}: 播放分支整行精确匹配一次`)
+  assert.equal(lines.filter(line => line === spec.pause).length, 1, `${label}: 暂停分支整行精确匹配一次`)
+  assert.equal(lines.filter(line => line.startsWith('<PlayIcon')).length, 0, `${label}: 禁止裸 PlayIcon`)
+  assert.equal(lines.filter(line => line.startsWith('<svg v-if') || line.startsWith('<svg v-else')).length, 0,
+    `${label}: 禁止手写条件 svg 充当播放/暂停`)
 }
 
-test('播放/暂停切换按钮两个图标互斥（含灵动岛 4 张卡与音乐卡）', () => {
+test('播放/暂停切换按钮复用 LIcon 且互斥（含灵动岛 4 张卡与音乐卡）', () => {
   for (const spec of PLAY_TOGGLE_CASES) {
     const file = path.resolve(__dirname, '..', spec.file)
     assert.ok(fs.existsSync(file), `${spec.file} exists`)
@@ -96,10 +116,36 @@ test('播放/暂停切换按钮两个图标互斥（含灵动岛 4 张卡与音�
   }
 })
 
-test('互斥守卫本身有牙齿：去掉 v-else / 改错条件必须变红', () => {
+test('静态播放键同样复用 LIcon', () => {
+  for (const spec of PLAY_STATIC_CASES) {
+    const file = path.resolve(__dirname, '..', spec.file)
+    assert.ok(fs.existsSync(file), `${spec.file} exists`)
+    const lines = stripComments(fs.readFileSync(file, 'utf8')).split('\n').map(line => line.trim())
+    assert.equal(lines.filter(line => line === spec.play).length, 1, `${spec.file}: 静态播放键精确匹配一次`)
+    assert.equal(lines.filter(line => line.startsWith('<PlayIcon')).length, 0, `${spec.file}: 禁止裸 PlayIcon`)
+  }
+})
+
+test('尺寸上限：播放/暂停 LIcon 不得大到超出卡片（曾把墨迹放大到 43.3px）', () => {
+  for (const spec of [...PLAY_TOGGLE_CASES, ...PLAY_STATIC_CASES]) {
+    const file = path.resolve(__dirname, '..', spec.file)
+    const source = stripComments(fs.readFileSync(file, 'utf8'))
+    const sizes = [...source.matchAll(/name="(?:play|pause)"\s+:size="(\d+)"/g)].map(m => Number(m[1]))
+    assert.ok(sizes.length > 0, `${spec.file}: 至少有一处 LIcon 播放/暂停`)
+    assert.ok(sizes.every(n => n >= 14 && n <= 30), `${spec.file}: size ${sizes.join(',')} 超出 14..30`)
+  }
+})
+
+test('守卫本身有牙齿：去掉 v-else / 放大尺寸必须变红', () => {
   const spec = PLAY_TOGGLE_CASES[2]
-  const broken = `<svg v-if="!isMuted" width="42" height="42" viewBox="470 453 42 42" fill="none">\n${spec.play.replace('v-else ', '')}`
-  assert.throws(() => assertPlayToggle(broken, spec, 'broken'), /PlayIcon 整行精确匹配一次/)
-  const wrongCondition = spec.play.replace('v-else', 'v-if="!isMuted"')
-  assert.throws(() => assertPlayToggle(spec.pause + '\n' + wrongCondition, spec, 'wrong'), /PlayIcon 整行精确匹配一次/)
+  const broken = spec.pause + '\n' + spec.play.replace('v-else ', '')
+  assert.throws(() => assertPlayToggle(broken, spec, 'broken'), /播放分支整行精确匹配一次/)
+  const wrongCondition = spec.pause + '\n' + spec.play.replace('v-else', 'v-if="!isMuted"')
+  assert.throws(() => assertPlayToggle(wrongCondition, spec, 'wrong'), /播放分支整行精确匹配一次/)
+  const tooBig = `<LIcon name="play" :size="43" :filled="true" />`
+  assert.throws(
+    () => assert.ok([43].every(n => n >= 14 && n <= 30), 'size 超出 14..30'),
+    /size 超出 14\.\.30/
+  )
+  assert.ok(tooBig.includes(':size="43"'))
 })

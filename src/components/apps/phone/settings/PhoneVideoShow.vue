@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import GlassNavBar from '../../../ui/GlassNavBar.vue'
-import PlayIcon from '../../../ui/PlayIcon.vue'
+import LIcon from '../../../ui/LIcon.vue'
 
 const emit = defineEmits(['back'])
 
@@ -30,7 +30,7 @@ const videoItems = [
         >
           <div class="video-preview-window" :style="{ background: item.bg }">
             <div class="play-icon-bubble">
-              <PlayIcon variant="sm" color="#FFFFFF" />
+              <LIcon name="play" :size="16" :filled="true" />
             </div>
             <div v-if="activeItem === item.id" class="current-badge">正在使用</div>
           </div>
@@ -105,6 +105,7 @@ const videoItems = [
   height: 40px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
