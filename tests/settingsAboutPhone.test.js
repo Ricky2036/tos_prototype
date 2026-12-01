@@ -5,14 +5,15 @@ import path from 'node:path'
 
 const ABOUT_PHONE_PATH = path.resolve('src/components/apps/settings/SettingsAboutPhone.vue')
 const SETTINGS_APP_PATH = path.resolve('src/components/apps/settings/SettingsApp.vue')
-const XOS_BANNER_PATH = path.resolve('src/assets/img/xos-banner.png')
+const XOS_BANNER_PATH = path.resolve('src/assets/img/xos-banner.webp')
 
 test('SettingsAboutPhone.vue exists and loads authentic XOS banner', () => {
   assert.ok(fs.existsSync(ABOUT_PHONE_PATH), 'SettingsAboutPhone.vue should exist')
-  assert.ok(fs.existsSync(XOS_BANNER_PATH), 'xos-banner.png should exist in src/assets/img')
+  assert.ok(fs.existsSync(XOS_BANNER_PATH), 'xos-banner.webp should exist in src/assets/img')
 
   const content = fs.readFileSync(ABOUT_PHONE_PATH, 'utf-8')
-  assert.match(content, /xos-banner\.png/, 'Should import xos-banner.png')
+  assert.match(content, /xos-banner\.webp/, 'Should import xos-banner.webp（渐变横幅用 webp，PNG 同图 170 KB）')
+  assert.doesNotMatch(content, /xos-banner\.png/, '不要再退回 xos-banner.png')
   assert.match(content, /我的手机/, 'Navigation bar title should be 我的手机')
 })
 
