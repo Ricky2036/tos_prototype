@@ -311,6 +311,43 @@ async function verifyDesktopTitleDrag() {
   console.log('PASS  title-band drag on the scaled desktop stage')
 }
 
+async function verifyContinuousQuickSwitch(reducedMotion) {
+  const { page, touch, errors } = await setup(['clock', 'settings', 'calculator'], { reducedMotion })
+  const indicator = page.locator('.home-indicator')
+  const point = await center(indicator)
+  const previews = page.locator('.quick-switch-card')
+  const preview = (id) => previews.filter({ visible: true }).and(page.locator(`[data-app-id="${id}"]`))
+  await page.evaluate(() => window.__control.setOneHandedGestureEnabled(false))
+
+  // Start the second drag without waiting for Settings to finish mounting.
+  await drag(touch, point, 130, 0)
+  await touch('touchEnd')
+  await drag(touch, point, 105, 0)
+  await paint(page)
+  const clock = preview('clock')
+  assert.equal(await clock.count(), 1, 'the next app must follow during a second immediate swipe')
+  const settings = preview('settings')
+  const clockStart = await clock.boundingBox()
+  const settingsStart = await settings.boundingBox()
+  await touch('touchMove', { x: point.x + 145, y: point.y })
+  await paint(page)
+  assert.ok(Math.abs((await clock.boundingBox()).x - clockStart.x - 40) < 1)
+  assert.ok(Math.abs((await settings.boundingBox()).x - settingsStart.x - 40) < 1)
+  await touch('touchEnd')
+  await page.waitForFunction(() => window.__system.activeAppId === 'clock')
+
+  // Reverse while Clock is still handing off to its live window.
+  await drag(touch, point, -140, 0)
+  await paint(page)
+  assert.equal(await preview('settings').count(), 1)
+  await touch('touchEnd')
+  await previews.first().waitFor({ state: 'detached' })
+  assert.equal((await state(page)).app, 'settings')
+  assert.deepEqual(errors, [])
+  await page.context().close()
+  console.log(`PASS  immediate repeat and reversal during app handoff (${reducedMotion})`)
+}
+
 async function verifyQuickSwitch(reducedMotion) {
   const { page, touch, errors } = await setup(['clock', 'settings', 'calculator'], { reducedMotion })
   const indicator = page.locator('.home-indicator')
@@ -390,6 +427,8 @@ async function verifyQuickSwitch(reducedMotion) {
 }
 
 try {
+  await verifyContinuousQuickSwitch('no-preference')
+  await verifyContinuousQuickSwitch('reduce')
   await verifyMouseReleaseAfterUpwardDrag('stale-position', 'chrome')
   await verifyMouseReleaseAfterUpwardDrag('lost-capture')
   await verifyMouseReleaseAfterUpwardDrag('buttons-zero')

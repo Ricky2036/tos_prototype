@@ -1,6 +1,8 @@
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { getApp } from '../../config/apps'
+import { useSystemStore } from '../../stores/systemStore'
+import { registerAnchor, setLaunchRect, unregisterAnchor } from '../../utils/appIconAnchors.js'
 import { rectRelativeToScreen } from '../../utils/dom.js'
 import AppIcon from '../ui/AppIcon.vue'
 
@@ -10,6 +12,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'rename', 'app-pointerdown', 'launch-app', 'transition-finished'])
 
+const system = useSystemStore()
 const backdropRef = ref(null)
 const panelRef = ref(null)
 const titleRef = ref(null)
@@ -18,6 +21,7 @@ const phase = ref('measuring')
 const iconMotions = new Map()
 const panelMotion = reactive({ dx: 0, dy: 0, sx: 0.2, sy: 0.2, startRadius: '100px / 100px' })
 let closeTimer = null
+let launchedApp = null
 
 const setIconRef = (id, el) => {
   if (el) iconRefs.set(id, el)
@@ -223,7 +227,7 @@ function open() {
 }
 
 function close() {
-  if (phase.value === 'closing' || phase.value === 'launching') return
+  if (phase.value === 'closing') return
   prepareMotion()
   phase.value = 'closing'
   clearTimeout(closeTimer)
@@ -307,16 +311,39 @@ function close() {
   closeTimer = setTimeout(finishClose, dur + 40)
 }
 
-function launch(appId, anchor) {
-  if (phase.value !== 'open') return
-  phase.value = 'launching'
-  backdropRef.value?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' })
-  panelRef.value?.animate([
-    { transform: 'scale(1)', opacity: 1 },
-    { transform: 'scale(0.96)', opacity: 0.2 }
-  ], { duration: 160, fill: 'forwards' })
-  emit('launch-app', appId, anchor)
+function releaseLaunchAnchor() {
+  if (!launchedApp) return
+  unregisterAnchor(launchedApp.id, launchedApp.anchor)
+  launchedApp = null
 }
+
+function launch(appId, anchor) {
+  if (phase.value !== 'open' || system.baseLayer !== 'home' || system.activeAppId) return
+  const screen = panelRef.value?.closest('.screen-view')
+  const rect = rectRelativeToScreen(anchor, screen)
+  if (!rect?.width || !rect.height) {
+    emit('launch-app', appId, anchor)
+    return
+  }
+
+  // Keep the expanded icon registered through the closing Hero handoff.
+  releaseLaunchAnchor()
+  launchedApp = { id: appId, anchor }
+  registerAnchor(appId, anchor)
+  setLaunchRect(appId, rect)
+  system.openApp(appId)
+}
+
+watch(
+  [() => system.baseLayer, () => system.activeAppId],
+  ([layer, appId]) => {
+    if (layer === 'lock' || (layer === 'app' && appId !== launchedApp?.id)) {
+      emit('close')
+    } else if (layer === 'home' && !appId) {
+      releaseLaunchAnchor()
+    }
+  }
+)
 
 function onOverlayClick(event) {
   if (!event.target.closest('.folder-panel-app,.folder-title')) close()
@@ -327,12 +354,19 @@ onMounted(async () => {
   open()
 })
 onBeforeUnmount(() => {
+  releaseLaunchAnchor()
   if (closeTimer) clearTimeout(closeTimer)
 })
 </script>
 
 <template>
-  <div class="folder-overlay" :class="`phase-${phase}`" @pointerdown.stop @click="onOverlayClick">
+  <div
+    class="folder-overlay"
+    :class="`phase-${phase}`"
+    :inert="system.baseLayer !== 'home' || !!system.activeAppId"
+    @pointerdown.stop
+    @click="onOverlayClick"
+  >
     <div ref="backdropRef" class="folder-backdrop"></div>
     <div ref="panelRef" class="folder-panel">
       <input
@@ -438,9 +472,6 @@ onBeforeUnmount(() => {
 }
 .phase-measuring {
   visibility: hidden;
-}
-.phase-launching {
-  pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .folder-overlay,
