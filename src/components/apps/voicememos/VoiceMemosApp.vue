@@ -114,7 +114,7 @@ function formatDuration(sec) {
           :disabled="!recorder.isRecording"
           @click="togglePause"
         >
-          <PlayIcon v-if="!recorder.isRecording" variant="md" color="currentColor" />
+          <PlayIcon v-if="recorder.isPaused" variant="md" color="currentColor" />
           <svg v-else width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
           </svg>

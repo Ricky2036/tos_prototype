@@ -97,7 +97,7 @@ function onTogglePause() {
           <rect x="492.943" y="466.223" width="3.88889" height="15.5556" rx="1.11111" fill="white"/>
         </svg>
         <!-- 暂停后：复用音乐播放图标，保持统一纯白风格与按键底色 -->
-        <PlayIcon variant="md" color="white" />
+        <PlayIcon v-else variant="md" color="white" />
       </button>
     </div>
   </div>

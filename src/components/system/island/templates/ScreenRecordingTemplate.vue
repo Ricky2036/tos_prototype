@@ -48,7 +48,7 @@ function onStop() {
           <rect x="436.943" y="266.223" width="3.88889" height="15.5556" rx="1.11111" fill="white"/>
         </svg>
         <!-- 暂停后：复用音乐播放图标，保持统一纯白风格 -->
-        <PlayIcon variant="md" color="white" />
+        <PlayIcon v-else variant="md" color="white" />
       </button>
 
       <!-- 结束并保存：Figma 原厂带圆角方块停止键 -->

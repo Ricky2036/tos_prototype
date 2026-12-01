@@ -73,7 +73,7 @@ function onNext() {
         <svg v-if="isPlaying" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
           <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
         </svg>
-        <PlayIcon variant="md" color="currentColor" />
+        <PlayIcon v-else variant="md" color="currentColor" />
       </button>
 
       <button class="ctrl-btn" @click.stop="onNext" title="下一首">
